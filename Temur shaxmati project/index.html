@@ -540,5 +540,62 @@ try {
 
 render();
 </script>
+<div id="secret-room" style="max-width:420px;margin:16px auto;padding:14px;border:1px solid #444;border-radius:12px;">
+  <h3>Maxfiy o‘yin xonasi</h3>
+  <input id="promo-input" type="text" placeholder="Promo-kodni kiriting (masalan: TEMUR77)" style="width:100%;padding:8px;margin-bottom:8px;" />
+  <button id="join-room-btn" type="button" style="width:100%;padding:10px;">Xonaga kirish / Yaratish</button>
+
+  <div id="room-panel" style="display:none;margin-top:14px;">
+    <div id="room-status" style="font-size:13px;margin-bottom:8px;opacity:0.85;"></div>
+    <div id="chat-box" style="height:180px;overflow-y:auto;border:1px solid #555;padding:8px;border-radius:8px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="chat-input" type="text" placeholder="Maxfiy xabar yozing..." style="flex:1;padding:8px;" />
+      <button id="send-chat-btn" type="button" style="padding:8px 12px;">Yuborish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) tg.ready();
+
+  let activePromo = null;
+
+  function addChatMessage(sender, text) {
+    const box = document.getElementById("chat-box");
+    const line = document.createElement("div");
+    line.style.marginBottom = "6px";
+    line.textContent = `${sender}: ${text}`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  document.getElementById("join-room-btn").addEventListener("click", () => {
+    const code = document.getElementById("promo-input").value.trim().toUpperCase();
+    if (!code) return;
+
+    activePromo = code;
+    document.getElementById("room-panel").style.display = "block";
+    document.getElementById("room-status").textContent = `Xona: ${code} (faqat shu kod bilan kirganlar uchun)`;
+    addChatMessage("Tizim", `"${code}" maxfiy xonasiga ulandingiz.`);
+
+    // Ixtiyoriy: botga ham xabar yuborish (Mini App yopilganda ishlaydi)
+    if (tg) {
+      tg.sendData(JSON.stringify({ action: "join_secret_room", promo: code }));
+    }
+  });
+
+  document.getElementById("send-chat-btn").addEventListener("click", () => {
+    const input = document.getElementById("chat-input");
+    const msg = input.value.trim();
+    if (!msg || !activePromo) return;
+
+    const myName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || "Siz";
+    addChatMessage(myName, msg);
+    input.value = "";
+
+    // Real-time ikkinchi odamga ko'rinishi uchun shu yerga baza (Firebase/Supabase) yozuvi ulanadi
+  });
+</script>
 </body>
 </html>
