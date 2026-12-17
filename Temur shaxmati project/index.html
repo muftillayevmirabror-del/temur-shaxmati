@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TEMUR SHAXMATI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#090b0f;--panel:#12161d;--panel2:#181e27;--gold:#c8a45d;--gold2:#f0d18c;
+  --muted:#8d98a8;--line:#29313d;--light:#e7dfcf;--dark:#596575;--red:#b95d58
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -20%,#27303b 0,#0b0e13 55%,#07090c 100%);
+  color:#e9edf2;
+  font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height:100vh
+}
+header{
+  height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;padding:0 16px;background:#0b0e13e6;
+  position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)
+}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.14em;font-weight:800;font-size:14px}
+.brand-mark{
+  width:32px;height:32px;border:1px solid var(--gold);display:grid;place-items:center;
+  color:var(--gold);font-size:18px;transform:rotate(45deg);flex-shrink:0
+}
+.brand-mark span{transform:rotate(-45deg)}
+.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:.26em;font-weight:600}
+.status{
+  font-size:10px;color:var(--gold2);letter-spacing:.1em;border:1px solid #65532f;
+  padding:5px 9px;border-radius:4px;white-space:nowrap
+}
+main{max-width:1100px;margin:16px auto;padding:0 12px 36px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);letter-spacing:.2em;font-size:10px;font-weight:700}
+.intro h1{font-family:Georgia,serif;font-size:clamp(22px,4vw,34px);font-weight:500;margin:4px 0 2px}
+.intro p{margin:0;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(290px,1.08fr) minmax(280px,.92fr);gap:14px}
+.panel{background:linear-gradient(145deg,#171d26,#10141a);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px #0006}
+.board-panel{padding:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.panel-head strong{font-size:11px;letter-spacing:.14em}
+.turn{font-size:11px;color:var(--gold2);font-weight:600}
+.players{display:flex;justify-content:space-between;margin:0 0 10px;gap:10px;flex-wrap:wrap}
+.player{display:flex;align-items:center;gap:8px;color:#cdd3dc;font-size:12px;min-width:0}
+.piece-icon{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-size:17px;background:#e8e1d4;color:#20242a;flex-shrink:0
+}
+.player.black .piece-icon{background:#303946;color:#f1eee7;border:1px solid #758091}
+.player small{color:var(--muted);font-size:10px}
+.board-wrap{width:100%;max-width:560px;margin:auto;position:relative}
+.board{
+  display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;
+  border:4px solid #252c36;box-shadow:0 8px 24px #0008;overflow:hidden;border-radius:4px
+}
+.square{
+  border:0;padding:0;position:relative;display:grid;place-items:center;
+  cursor:pointer;min-width:0;aspect-ratio:1;outline:none
+}
+.square.light{background:#d9d0bd}
+.square.dark{background:#697687}
+.square.selected{box-shadow:inset 0 0 0 3px #e5b95f}
+.square.last{background-image:linear-gradient(#d5a84c55,#d5a84c55)}
+.square.legal:after{content:"";width:24%;height:24%;border-radius:50%;background:#1119;position:absolute}
+.square.capture:after{content:"";position:absolute;inset:6%;border:3px solid var(--red);border-radius:50%}
+.piece{
+  font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(22px,7.5vw,48px);
+  line-height:1;z-index:1;filter:drop-shadow(0 2px 1px #0004);user-select:none
+}
+.piece.white{color:#fffdf5;text-shadow:0 1px 2px #222,1px 0 #333}
+.piece.black{color:#1c222b;text-shadow:0 1px 1px #fff5}
+.coord{position:absolute;font-size:9px;font-weight:700;opacity:.72;pointer-events:none}
+.coord.file{bottom:2px;right:4px}
+.coord.rank{top:2px;left:4px}
+.board-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  border:1px solid #46515f;background:#202833;color:#e8edf4;padding:9px 12px;
+  border-radius:6px;font-size:11px;letter-spacing:.06em;cursor:pointer;font-weight:600
+}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#17130c;font-weight:800}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.side{display:flex;flex-direction:column;gap:14px}
+.section{padding:14px}
+.section h2{font-size:11px;letter-spacing:.15em;margin:0 0 10px;color:var(--gold2)}
+.message{background:#0c1016;border:1px solid #28313c;padding:12px;border-radius:6px;min-height:105px}
+.message .label{font-size:9px;letter-spacing:.16em;color:var(--gold);margin-bottom:6px;font-weight:700}
+.message p{margin:4px 0;font-size:12px;color:#d5dbe3}
+.message p span{color:var(--muted)}
+.history{max-height:160px;overflow:auto;font-size:12px;color:#bfc8d3}
+.history-row{padding:6px 0;border-bottom:1px solid #252d38;display:flex;gap:10px}
+.history-row b{color:var(--gold2);min-width:30px}
+.empty{color:#768292;font-size:12px;padding:8px 0}
+.secret{border-color:#59492d;background:linear-gradient(145deg,#211c14,#11151b)}
+.secret p{font-size:12px;color:#aeb7c3;margin:0 0 10px}
+.secret-row{display:flex;gap:8px}
+.secret input{
+  min-width:0;flex:1;background:#0b0e13;border:1px solid #39414d;color:#fff;
+  padding:9px 10px;border-radius:6px;outline:none;font-size:12px
+}
+.secret input:focus{border-color:var(--gold)}
+.notice{font-size:11px;color:#8d98a8;margin-top:8px}
+.secret-room{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #59492d}
+.secret-room.open{display:block}
+.secret-room h3{font:18px Georgia,serif;color:var(--gold2);margin:0 0 6px}
+.secret-room textarea{
+  width:100%;min-height:72px;resize:vertical;background:#0b0e13;border:1px solid #39414d;
+  color:#fff;padding:10px;border-radius:6px;font:12px inherit
+}
+.secret-room .btn{margin-top:8px}
+.admin-box{display:none;margin-top:14px;padding-top:12px;border-top:1px dashed #6a5734}
+.admin-box.open{display:block}
+.admin-box h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;color:var(--gold2)}
+.code-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.code-chip{
+  display:inline-flex;align-items:center;gap:6px;background:#0b0e13;
+  border:1px solid #38414e;padding:5px 8px;border-radius:4px;font-size:11px;color:#e7dfcf
+}
+.code-chip button{border:0;background:transparent;color:#e08a86;cursor:pointer;font-weight:700;padding:0 2px}
+footer{text-align:center;color:#697585;font-size:10px;letter-spacing:.12em;margin-top:20px}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .board-panel{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-mark"><span>♞</span></div>
+    <div>TEMUR SHAXMATI<small>TELEGRAM MINI APP</small></div>
+  </div>
+  <div class="status" id="userBadge">● TIZIM FAOL</div>
+</header>
+
+<main>
+  <div class="intro">
+    <div>
+      <div class="eyebrow">SHAXMAT PLATFORMASI</div>
+      <h1>Har bir yurish — nazorat ostida.</h1>
+      <p>Telegram foydalanuvchilari uchun shaxmat interfeysi.</p>
+    </div>
+    <div class="eyebrow" id="matchLabel">OQ / QORA</div>
+  </div>
+
+  <div class="layout">
+    <section class="panel board-panel">
+      <div class="panel-head">
+        <strong>SHAXMAT TAXTASI</strong>
+        <span class="turn" id="turnLabel">YURISH: OQ</span>
+      </div>
+      <div class="players">
+        <div class="player">
+          <span class="piece-icon">♔</span>
+          <span><b id="whiteName">O‘yinchi (Oq)</b><br><small>OQ DONALAR</small></span>
+        </div>
+        <div class="player black">
+          <span class="piece-icon">♚</span>
+          <span><b id="blackName">Raqib (Qora)</b><br><small>QORA DONALAR</small></span>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="board" id="board" aria-label="Shaxmat taxtasi"></div>
+      </div>
+      <div class="board-actions">
+        <button class="btn" id="undo" type="button">↶ ORQAGA</button>
+        <button class="btn" id="reset" type="button">YANGI PARTIYA</button>
+        <button class="btn primary" id="flip" type="button">TAXTANI AYLANTIRISH</button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel section">
+        <h2>OXIRGI YURISH</h2>
+        <div class="message" id="translation">
+          <div class="label">KUTISH REJIMI</div>
+          <p>Shaxmat taxtasida donani tanlang va yurish bajaring.</p>
+          <p><span>Oxirgi yurish ma’lumoti shu yerda ko‘rinadi.</span></p>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <h2>YURISHLAR TARIXI</h2>
+        <div class="history" id="history">
+          <div class="empty">Hozircha yurishlar yo‘q.</div>
+        </div>
+      </section>
+
+      <section class="panel section secret">
+        <h2>MAXSUS XONA / PROMO-KOD</h2>
+        <p id="secretDesc">Maxsus xonaga kirish uchun promo-kod kiriting.</p>
+        <div class="secret-row" id="promoRow">
+          <input id="promo" type="password" placeholder="Promo-kodni kiriting" autocomplete="off">
+          <button class="btn primary" id="enter" type="button">KIRISH</button>
+        </div>
+        <div class="notice" id="promoNotice">Maxsus xona yopiq.</div>
+
+        <div class="secret-room" id="secretRoom">
+          <h3>Yopiq kanal ochildi.</h3>
+          <p>Maxsus xona qaydlari:</p>
+          <textarea id="secretNote" placeholder="Maxsus xona uchun qayd yozing..."></textarea>
+          <button class="btn" id="saveNote" type="button">QAYDNI SAQLASH</button>
+          <div class="notice" id="saveNotice"></div>
+
+          <div class="admin-box" id="adminBox">
+            <h4>BOSHQARUV — ADMIN (@mirabror321)</h4>
+            <div class="secret-row">
+              <input id="newPromoInput" type="text" placeholder="Yangi promo-kod (masalan: VIP-777)" autocomplete="off">
+              <button class="btn primary" id="addPromoBtn" type="button">QO‘SHISH</button>
+            </div>
+            <div class="code-list" id="codeList"></div>
+            <div class="notice" id="adminNotice">Faqat @mirabror321 uchun faol.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>TEMUR SHAXMATI · ADMIN: @mirabror321</footer>
+</main>
+
+<script type="module">
+import { Chess } from 'https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.0.0/chess.min.js';
+
+const ADMIN_USERNAME = 'mirabror321';
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const tgUser = tg?.initDataUnsafe?.user || null;
+const currentUsername = (tgUser?.username || '').toLowerCase();
+const displayUser = tgUser?.username
+  ? `@${tgUser.username}`
+  : [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(' ') || 'Mehmon';
+
+const isAdmin = currentUsername === ADMIN_USERNAME.toLowerCase();
+
+const whiteDisplay = displayUser;
+const blackDisplay = 'Raqib (kutilmoqda)';
+
+document.getElementById('whiteName').textContent = whiteDisplay;
+document.getElementById('blackName').textContent = blackDisplay;
+document.getElementById('matchLabel').textContent = `${whiteDisplay}  /  ${blackDisplay}`;
+document.getElementById('userBadge').textContent = isAdmin
+  ? `★ ADMIN: ${displayUser}`
+  : `● ${displayUser}`;
+
+const STORAGE_KEY_CODES = 'temur-promo-codes-v2';
+const STORAGE_KEY_NOTE = 'temur-secret-note-v2';
+const DEFAULT_CODES = ['TEMUR-2026'];
+
+function loadCodes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CODES);
+    const parsed = raw ? JSON.parse(raw) : DEFAULT_CODES;
+    return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_CODES];
+  } catch (e) {
+    return [...DEFAULT_CODES];
+  }
+}
+
+let promoCodes = loadCodes();
+
+function saveCodes() {
+  try {
+    localStorage.setItem(STORAGE_KEY_CODES, JSON.stringify(promoCodes));
+  } catch (e) {}
+}
+
+function renderCodes() {
+  const listEl = document.getElementById('codeList');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  promoCodes.forEach((code) => {
+    const chip = document.createElement('span');
+    chip.className = 'code-chip';
+    const text = document.createElement('span');
+    text.textContent = code;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = '×';
+    del.title = 'O‘chirish';
+    del.onclick = () => {
+      promoCodes = promoCodes.filter((c) => c !== code);
+      saveCodes();
+      renderCodes();
+      document.getElementById('adminNotice').textContent = `"${code}" promo-kodi o‘chirildi.`;
+    };
+    chip.append(text, del);
+    listEl.append(chip);
+  });
+}
+
+if (isAdmin) {
+  document.getElementById('secretRoom').classList.add('open');
+  document.getElementById('adminBox').classList.add('open');
+  document.getElementById('promoNotice').textContent = 'Admin (@mirabror321) avtomatik tasdiqlandi.';
+  document.getElementById('secretDesc').textContent = 'Siz admin sifatida tizimga kirdingiz.';
+  renderCodes();
+}
+
+const game = new Chess();
+const boardEl = document.getElementById('board');
+const historyEl = document.getElementById('history');
+const translationEl = document.getElementById('translation');
+const files = 'abcdefgh';
+const symbols = { wk:'♔', wq:'♕', wr:'♖', wb:'♗', wn:'♘', wp:'♙', bk:'♚', bq:'♛', br:'♜', bb:'♝', bn:'♞', bp:'♟' };
+const pieceNames = { k:'Shoh', q:'Farzin', r:'Ruh', b:'Fil', n:'Ot', p:'Piyoda' };
+
+let selected = null;
+let legal = [];
+let flipped = false;
+let lastMove = null;
+
+const squareName = (r, c) => files[c] + (8 - r);
+const moverName = (color) => (color === 'w' ? whiteDisplay : blackDisplay);
+
+function render() {
+  boardEl.innerHTML = '';
+  const board = game.board();
+  for (let vr = 0; vr < 8; vr++) {
+    for (let vc = 0; vc < 8; vc++) {
+      const r = flipped ? 7 - vr : vr;
+      const c = flipped ? 7 - vc : vc;
+      const sq = squareName(r, c);
+      const p = board[r][c];
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'square ' + ((r + c) % 2 ? 'dark' : 'light');
+      if (selected === sq) el.classList.add('selected');
+      if (lastMove && (lastMove.from === sq || lastMove.to === sq)) el.classList.add('last');
+      const move = legal.find((m) => m.to === sq);
+      if (move) el.classList.add(p ? 'capture' : 'legal');
+
+      if (p) {
+        const span = document.createElement('span');
+        span.className = 'piece ' + (p.color === 'w' ? 'white' : 'black');
+        span.textContent = symbols[p.color + p.type];
+        el.append(span);
+      }
+      if (vc === 0) {
+        const co = document.createElement('span');
+        co.className = 'coord rank';
+        co.textContent = 8 - r;
+        el.append(co);
+      }
+      if (vr === 7) {
+        const co = document.createElement('span');
+        co.className = 'coord file';
+        co.textContent = files[c];
+        el.append(co);
+      }
+
+      el.addEventListener('click', () => clickSquare(sq));
+      boardEl.append(el);
+    }
+  }
+
+  document.getElementById('turnLabel').textContent =
+    `YURISH: ${moverName(game.turn()).toUpperCase()}`;
+  document.getElementById('undo').disabled = game.history().length === 0;
+  renderHistory();
+}
+
+function clickSquare(sq) {
+  const p = game.get(sq);
+  if (selected && legal.some((m) => m.to === sq)) {
+    let promotion = 'q';
+    const fromPiece = game.get(selected);
+    if (fromPiece?.type === 'p' && (sq.endsWith('8') || sq.endsWith('1'))) {
+      const choice = prompt('Piyoda qaysi donaga aylansin? q=Farzin, r=Ruh, b=Fil, n=Ot', 'q');
+      if (choice && ['q', 'r', 'b', 'n'].includes(choice.toLowerCase())) {
+        promotion = choice.toLowerCase();
+      }
+    }
+    try {
+      const move = game.move({ from: selected, to: sq, promotion });
+      if (move) {
+        lastMove = { from: move.from, to: move.to };
+        selected = null;
+        legal = [];
+        showLastMove(move);
+        render();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  if (p && p.color === game.turn()) {
+    selected = sq;
+    legal = game.moves({ square: sq, verbose: true });
+  } else {
+    selected = null;
+    legal = [];
+  }
+  render();
+}
+
+function infoFor(move) {
+  const mover = `${moverName(move.color)} (${move.color === 'w' ? 'Oq' : 'Qora'})`;
+  const name = pieceNames[move.piece];
+  const action = move.flags.includes('c')
+    ? 'Dona olindi.'
+    : move.flags.includes('k') || move.flags.includes('q')
+      ? 'Rokirovka bajarildi.'
+      : 'Oddiy yurish.';
+  const status = game.isCheckmate()
+    ? 'O‘yin yakunlandi: mot.'
+    : game.isCheck()
+      ? 'Shohga tahdid (shoh holati).'
+      : game.isDraw()
+        ? 'Durang holati.'
+        : 'Partiya davom etmoqda.';
+  return { mover, name, action, status };
+}
+
+function showLastMove(m) {
+  const d = infoFor(m);
+  translationEl.innerHTML = `
+    <div class="label">YURISH: ${m.san} · ${d.mover.toUpperCase()}</div>
+    <p><b>Dona:</b> ${d.name} (${m.from} → ${m.to})</p>
+    <p><b>Harakat:</b> ${d.action}</p>
+    <p><b>Holat:</b> <span>${d.status}</span></p>
+  `;
+}
+
+function renderHistory() {
+  const hist = game.history({ verbose: true });
+  if (!hist.length) {
+    historyEl.innerHTML = '<div class="empty">Hozircha yurishlar yo‘q.</div>';
+    return;
+  }
+  historyEl.innerHTML = hist.map((m, i) => {
+    const moveNum = Math.floor(i / 2) + 1;
+    const prefix = m.color === 'w' ? `${moveNum}.` : `${moveNum}…`;
+    return `<div class="history-row"><b>${prefix}</b><span>${moverName(m.color)}: ${m.san}</span></div>`;
+  }).join('');
+  historyEl.scrollTop = historyEl.scrollHeight;
+}
+
+document.getElementById('undo').onclick = () => {
+  const undone = game.undo();
+  if (!undone) return;
+  const hist = game.history({ verbose: true });
+  if (hist.length) {
+    const prev = hist[hist.length - 1];
+    lastMove = { from: prev.from, to: prev.to };
+    showLastMove(prev);
+  } else {
+    lastMove = null;
+    translationEl.innerHTML = '<div class="label">YURISH BEKOR QILINDI</div><p>Oxirgi yurish ortga qaytarildi.</p>';
+  }
+  selected = null;
+  legal = [];
+  render();
+};
+
+document.getElementById('reset').onclick = () => {
+  game.reset();
+  selected = null;
+  legal = [];
+  lastMove = null;
+  translationEl.innerHTML = '<div class="label">YANGI PARTIYA</div><p>Taxta boshlang‘ich holatga qaytarildi.</p>';
+  render();
+};
+
+document.getElementById('flip').onclick = () => {
+  flipped = !flipped;
+  render();
+};
+
+document.getElementById('enter').onclick = () => {
+  const entered = document.getElementById('promo').value.trim();
+  if (!entered) {
+    document.getElementById('promoNotice').textContent = 'Avval promo-kodni kiriting.';
+    return;
+  }
+  if (isAdmin || promoCodes.includes(entered)) {
+    document.getElementById('secretRoom').classList.add('open');
+    document.getElementById('promoNotice').textContent = 'Kirish tasdiqlandi. Maxsus xona ochildi.';
+    document.getElementById('promo').value = '';
+    if (isAdmin) {
+      document.getElementById('adminBox').classList.add('open');
+      renderCodes();
+    }
+  } else {
+    document.getElementById('promoNotice').textContent = 'Kod noto‘g‘ri. Kirish rad etildi.';
+  }
+};
+
+document.getElementById('promo').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('enter').click();
+});
+
+document.getElementById('addPromoBtn').onclick = () => {
+  if (!isAdmin) return;
+  const input = document.getElementById('newPromoInput');
+  const code = input.value.trim();
+  if (!code) {
+    document.getElementById('adminNotice').textContent = 'Avval promo-kod kiriting.';
+    return;
+  }
+  if (promoCodes.includes(code)) {
+    document.getElementById('adminNotice').textContent = 'Bu promo-kod allaqachon mavjud.';
+    return;
+  }
+  promoCodes.push(code);
+  saveCodes();
+  renderCodes();
+  input.value = '';
+  document.getElementById('adminNotice').textContent = `"${code}" promo-kodi qo‘shildi.`;
+};
+
+document.getElementById('saveNote').onclick = () => {
+  const note = document.getElementById('secretNote').value.trim();
+  if (!note) {
+    document.getElementById('saveNotice').textContent = 'Avval qayd yozing.';
+    return;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY_NOTE, note);
+    document.getElementById('saveNotice').textContent = 'Qayd saqlandi.';
+  } catch (e) {
+    document.getElementById('saveNotice').textContent = 'Saqlash imkoni bo‘lmadi.';
+  }
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY_NOTE);
+  if (saved) document.getElementById('secretNote').value = saved;
+} catch (e) {}
+
+render();
+</script>
+</body>
+</html>
