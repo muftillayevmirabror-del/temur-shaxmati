@@ -3,194 +3,515 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Temur Shaxmati</title>
+  <title>Temur Shaxmati — Onlayn</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg-app: #141310;
+      --bg-surface: #1f1d19;
+      --bg-elevated: #292621;
+      --border: #3a352d;
+      --text-main: #f3efe6;
+      --text-muted: #a69f92;
+      --gold: #e5b242;
+      --gold-ink: #171207;
+      --green: #629924;
+      --blue: #3b82f6;
+      --sq-light: #f0d9b5;
+      --sq-dark: #b58863;
+      --sq-select: rgba(155, 199, 0, 0.58);
+      --sq-last: rgba(245, 200, 66, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f141c;
-      color: #f3f4f6;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
     }
-    .header {
+
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      background: #161b24;
-      border-bottom: 1px solid #2b3342;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
+
     .brand {
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #d4af37;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .user-pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #232b38;
-      color: #e5e7eb;
-    }
-    .container {
-      max-width: 980px;
-      margin: 16px auto;
-      padding: 0 12px 24px;
-      display: grid;
-      grid-template-columns: minmax(280px, 520px) 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 820px) {
-      .container { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: #161b24;
-      border: 1px solid #2b3342;
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      color: #d4af37;
-      text-transform: uppercase;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 2px solid #2b3342;
-      border-radius: 8px;
-      overflow: hidden;
-      user-select: none;
-    }
-    .square {
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, var(--gold), #a97824);
+      color: var(--gold-ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(22px, 5.5vw, 38px);
-      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
     }
-    .light { background: #e8edf5; color: #111; }
-    .dark { background: #6b809f; color: #111; }
-    .selected { outline: 3px solid #d4af37; outline-offset: -3px; }
-    .status-row {
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .user-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 16px auto;
+      padding: 0 12px 28px;
+      display: grid;
+      grid-template-columns: minmax(280px, 540px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .card + .card {
+      margin-top: 12px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--gold);
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
-      margin-bottom: 10px;
-      opacity: 0.9;
+      align-items: center;
     }
+
+    .player-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .player-bar.top-bar {
+      margin-bottom: 8px;
+    }
+
+    .player-bar.bottom-bar {
+      margin-top: 8px;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .side-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .side-white {
+      background: #f5f2eb;
+      color: #181612;
+    }
+
+    .side-black {
+      background: #141310;
+      color: #f3efe6;
+      border: 1px solid #4b453b;
+    }
+
+    .player-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .captured-row {
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      min-height: 18px;
+      text-align: right;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .turn-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .turn-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .turn-dot.black {
+      background: #181612;
+    }
+
+    .room-tag {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .board-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #4c453a;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(23px, 6.1vw, 44px);
+      cursor: pointer;
+    }
+
+    .sq.light {
+      background: var(--sq-light);
+      color: #1c1917;
+    }
+
+    .sq.dark {
+      background: var(--sq-dark);
+      color: #1c1917;
+    }
+
+    .sq.last {
+      box-shadow: inset 0 0 0 999px var(--sq-last);
+    }
+
+    .sq.selected {
+      box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 999px var(--sq-select);
+    }
+
+    .sq.move-dot::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(20, 83, 45, 0.48);
+      pointer-events: none;
+    }
+
+    .sq.move-cap {
+      box-shadow: inset 0 0 0 4px rgba(185, 28, 28, 0.68);
+    }
+
+    .coord-r {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .coord-f {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
     .row {
       display: flex;
       gap: 8px;
     }
+
     input[type="text"] {
       flex: 1;
-      padding: 10px;
+      min-width: 0;
+      padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid #394150;
-      background: #0f141c;
-      color: #fff;
-      font-size: 14px;
-    }
-    button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      background: #d4af37;
-      color: #111;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: #22c55e;
-      color: #fff;
-    }
-    #room-status {
-      margin-top: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
       font-size: 13px;
-      color: #fbbf24;
     }
-    #chat-box {
-      height: 190px;
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .moves-list {
+      max-height: 140px;
       overflow-y: auto;
-      background: #0f141c;
-      border: 1px solid #2b3342;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .chat-box {
+      height: 195px;
+      overflow-y: auto;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
       margin: 10px 0 8px;
       font-size: 13px;
     }
-    #moves-log {
-      max-height: 110px;
-      overflow-y: auto;
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.5;
+
+    .chat-line {
+      margin-bottom: 6px;
+      word-break: break-word;
     }
-    .side-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+
+    .chat-who {
+      font-weight: 700;
+      color: var(--gold);
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <div class="brand">TEMUR SHAXMATI</div>
-      <div style="font-size:11px;opacity:0.7;">TELEGRAM MINI APP</div>
-    </div>
-    <div id="user-badge" class="user-pill">@guest</div>
-  </div>
-
-  <div class="container">
-    <div class="card">
-      <div class="status-row">
-        <span id="turn-info">Yurish: Oq donalar</span>
-        <span id="room-badge">Mahalliy rejim</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">♔</div>
+      <div>
+        <div class="brand-name">TEMUR SHAXMATI</div>
+        <div class="brand-sub">ONLAYN ARENA • MAXFIY XONA & CHAT</div>
       </div>
-      <div id="board" class="board"></div>
     </div>
+    <div id="user-chip" class="user-chip">@guest</div>
+  </header>
 
-    <div class="side-col">
-      <div class="card">
-        <h3>Oxirgi yurish</h3>
-        <div id="last-move" style="font-size:13px;opacity:0.85;">
-          Shaxmat taxtasida donani tanlang va yurish bajaring.
+  <main class="page">
+    <section class="card">
+      <div class="status-strip">
+        <div class="turn-indicator">
+          <span id="turn-dot" class="turn-dot"></span>
+          <span id="status-text">Yurish: Oq donalar</span>
         </div>
+        <span id="room-tag" class="room-tag">Oddiy onlayn (PUBLIC)</span>
+      </div>
+
+      <div class="player-bar top-bar">
+        <div class="player-left">
+          <span id="top-side-pill" class="side-pill side-black">Qora</span>
+          <span id="top-player-label" class="player-name">Raqib (Onlayn)</span>
+        </div>
+        <div id="top-captured" class="captured-row"></div>
+      </div>
+
+      <div class="board-frame">
+        <div id="board" class="board"></div>
+      </div>
+
+      <div class="player-bar bottom-bar">
+        <div class="player-left">
+          <span id="bottom-side-pill" class="side-pill side-white">Oq</span>
+          <span id="bottom-player-label" class="player-name">@guest</span>
+        </div>
+        <div id="bottom-captured" class="captured-row"></div>
+      </div>
+
+      <div class="controls">
+        <button id="reset-btn" type="button" class="btn-dark">Yangi o'yin</button>
+        <button id="flip-btn" type="button" class="btn-dark">Taxtani burish</button>
+        <button id="public-btn" type="button" class="btn-blue">Oddiy onlayn</button>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h3 class="card-title">
+          <span>Yurishlar tarixi</span>
+          <span id="move-count" style="color:var(--text-muted);font-weight:600;">0 yurish</span>
+        </h3>
+        <div id="moves-list">Hozircha yurishlar yo'q.</div>
       </div>
 
       <div class="card">
-        <h3>Yurishlar tarixi</h3>
-        <div id="moves-log">Hozircha yurishlar yo'q.</div>
-      </div>
-
-      <div class="card">
-        <h3>Maxsus xona / Promo-kod</h3>
-        <p style="margin:0 0 8px;font-size:12px;opacity:0.8;">
-          Maxsus xona ochish yoki do'stingizning xonasiga kirish uchun promo-kod kiriting.
+        <h3 class="card-title"><span>Maxsus xona (Promo-kod + Chat)</span></h3>
+        <p class="desc">
+          Promo-kod kiritilmasa, foydalanuvchi <b>oddiy onlayn</b> rejimda o‘ynaydi.
+          O‘zingiz istagan promo-kodni yozib, kodni faqat tanlagan odamingizga bersangiz — ikkingiz <b>maxfiy xona va chat</b>da o‘ynaysiz.
         </p>
-        <div class="row">
-          <input id="promo-input" type="text" placeholder="Masalan: TEMUR77" style="text-transform:uppercase;" />
-          <button id="join-room-btn" type="button">KIRISH</button>
-        </div>
-        <div id="room-status"></div>
 
-        <div id="room-panel" style="display:none;">
-          <div id="chat-box"></div>
+        <div class="row">
+          <input
+            id="promo-input"
+            type="text"
+            placeholder="Promo-kod (masalan: TEMUR99)"
+            style="text-transform: uppercase;"
+          />
+          <button id="join-btn" type="button" class="btn-gold">KIRISH</button>
+        </div>
+
+        <div id="room-status" class="status-msg">Oddiy onlayn rejim faol.</div>
+
+        <div id="chat-panel" style="display: none;">
+          <div id="chat-box" class="chat-box"></div>
           <div class="row">
             <input id="chat-input" type="text" placeholder="Maxfiy xabar yozing..." />
-            <button id="send-chat-btn" type="button" class="secondary">Yuborish</button>
+            <button id="send-chat-btn" type="button" class="btn-green">Yuborish</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </aside>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -204,17 +525,12 @@
       get,
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // SHU YERGA FIREBASE REALTIME DATABASE URLINGIZNI QO'YING:
     const firebaseConfig = {
       databaseURL: "https://temur-shaxmati-2125d-default-rtdb.firebaseio.com",
     };
 
-    const firebaseReady = !firebaseConfig.databaseURL.includes("SIZNING-LOYIHANGIZ");
-    let db = null;
-    if (firebaseReady) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
@@ -228,119 +544,311 @@
         ? "@" + tgUser.username
         : tgUser.first_name
       : "O'yinchi";
-    document.getElementById("user-badge").textContent = myName;
 
-    const INITIAL_BOARD = [
-      ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
-      ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
-      ["", "", "", "", "", "", "", ""],
-      ["", "", "", "", "", "", "", ""],
-      ["", "", "", "", "", "", "", ""],
-      ["", "", "", "", "", "", "", ""],
-      ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
-      ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"],
-    ];
+    document.getElementById("user-chip").textContent = myName;
+    document.getElementById("bottom-player-label").textContent = myName;
+
+    if (typeof window.Chess !== "function") {
+      document.getElementById("status-text").textContent =
+        "Xato: chess.js kutubxonasi yuklanmadi.";
+      throw new Error("chess.js failed to load");
+    }
+
+    const GLYPHS = {
+      pw: "♙", rw: "♖", nw: "♘", bw: "♗", qw: "♕", kw: "♔",
+      pb: "♟", rb: "♜", nb: "♞", bb: "♝", qb: "♛", kb: "♚",
+    };
+
+    const START_COUNTS = { p: 8, r: 2, n: 2, b: 2, q: 1, k: 1 };
     const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const chess = new window.Chess();
 
-    let board = INITIAL_BOARD.map((r) => [...r]);
     let selected = null;
-    let turn = "white";
-    let moves = [];
-    let activePromo = null;
-    let unsubscribeBoard = null;
+    let legalMap = new Map();
+    let lastMove = null;
+    let flipped = false;
 
-    function isWhitePiece(p) {
-      return ["♙", "♖", "♘", "♗", "♕", "♔"].includes(p);
+    let currentRoom = "PUBLIC";
+    let isSecret = false;
+    let unsubGame = null;
+    let unsubChat = null;
+
+    function getStatusLabel() {
+      const turnText = chess.turn() === "w" ? "Oq donalar" : "Qora donalar";
+      if (chess.in_checkmate()) {
+        const winner = chess.turn() === "w" ? "Qora donalar" : "Oq donalar";
+        return `Mot! ${winner} yutdi`;
+      }
+      if (chess.in_draw()) {
+        return "Durang";
+      }
+      if (chess.in_check()) {
+        return `Shoh! Yurish: ${turnText}`;
+      }
+      return `Yurish: ${turnText}`;
+    }
+
+    function updateCapturedPieces() {
+      const counts = {
+        w: { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 },
+        b: { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 },
+      };
+
+      const boardGrid = chess.board();
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const item = boardGrid[r][c];
+          if (item) counts[item.color][item.type] += 1;
+        }
+      }
+
+      const lostByWhite = [];
+      const lostByBlack = [];
+      ["q", "r", "b", "n", "p"].forEach((t) => {
+        const missW = Math.max(0, START_COUNTS[t] - counts.w[t]);
+        const missB = Math.max(0, START_COUNTS[t] - counts.b[t]);
+        for (let i = 0; i < missW; i++) lostByWhite.push(GLYPHS[t + "w"]);
+        for (let i = 0; i < missB; i++) lostByBlack.push(GLYPHS[t + "b"]);
+      });
+
+      const bottomSide = flipped ? "b" : "w";
+      const topSide = flipped ? "w" : "b";
+
+      document.getElementById("top-side-pill").textContent = topSide === "w" ? "Oq" : "Qora";
+      document.getElementById("top-side-pill").className =
+        "side-pill " + (topSide === "w" ? "side-white" : "side-black");
+
+      document.getElementById("bottom-side-pill").textContent = bottomSide === "w" ? "Oq" : "Qora";
+      document.getElementById("bottom-side-pill").className =
+        "side-pill " + (bottomSide === "w" ? "side-white" : "side-black");
+
+      document.getElementById("top-captured").textContent =
+        topSide === "w" ? lostByWhite.join("") : lostByBlack.join("");
+      document.getElementById("bottom-captured").textContent =
+        bottomSide === "w" ? lostByWhite.join("") : lostByBlack.join("");
     }
 
     function renderBoard() {
-      const el = document.getElementById("board");
-      el.innerHTML = "";
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+
+      const grid = chess.board();
+      const rOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const cOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+
+      rOrder.forEach((r, vr) => {
+        cOrder.forEach((c, vc) => {
+          const sqName = FILES[c] + (8 - r);
+          const piece = grid[r][c];
           const sq = document.createElement("div");
-          sq.className = "square " + ((r + c) % 2 === 0 ? "light" : "dark");
-          if (selected && selected.r === r && selected.c === c) {
+          sq.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+
+          if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
+            sq.classList.add("last");
+          }
+          if (selected === sqName) {
             sq.classList.add("selected");
           }
-          sq.textContent = board[r][c];
-          sq.addEventListener("click", () => onSquareClick(r, c));
-          el.appendChild(sq);
+          if (legalMap.has(sqName)) {
+            sq.classList.add(piece ? "move-cap" : "move-dot");
+          }
+
+          if (vc === 0) {
+            const rank = document.createElement("span");
+            rank.className = "coord-r";
+            rank.textContent = String(8 - r);
+            sq.appendChild(rank);
+          }
+          if (vr === 7) {
+            const file = document.createElement("span");
+            file.className = "coord-f";
+            file.textContent = FILES[c];
+            sq.appendChild(file);
+          }
+
+          if (piece) {
+            const glyph = document.createElement("span");
+            glyph.textContent = GLYPHS[piece.type + piece.color] || "";
+            sq.appendChild(glyph);
+          }
+
+          sq.addEventListener("click", () => onSquareClick(sqName));
+          boardEl.appendChild(sq);
+        });
+      });
+
+      document.getElementById("turn-dot").className =
+        "turn-dot" + (chess.turn() === "b" ? " black" : "");
+      document.getElementById("status-text").textContent = getStatusLabel();
+
+      const hist = chess.history();
+      document.getElementById("move-count").textContent = `${hist.length} yurish`;
+
+      const movesList = document.getElementById("moves-list");
+      if (!hist.length) {
+        movesList.textContent = "Hozircha yurishlar yo'q.";
+      } else {
+        const items = [];
+        for (let i = 0; i < hist.length; i += 2) {
+          const n = Math.floor(i / 2) + 1;
+          const w = hist[i] || "";
+          const b = hist[i + 1] || "";
+          items.push(`${n}. ${w}${b ? " " + b : ""}`);
         }
+        movesList.textContent = items.join("  •  ");
       }
-      document.getElementById("turn-info").textContent =
-        "Yurish: " + (turn === "white" ? "Oq donalar" : "Qora donalar");
-      document.getElementById("moves-log").textContent =
-        moves.length ? moves.join("  •  ") : "Hozircha yurishlar yo'q.";
+
+      updateCapturedPieces();
     }
 
-    async function saveGameState() {
-      if (!db || !activePromo) return;
-      await set(ref(db, `rooms/${activePromo}/game`), {
-        board,
-        turn,
-        moves,
-        lastMove: moves[moves.length - 1] || "",
+    async function pushGameState() {
+      await set(ref(db, `rooms/${currentRoom}/game`), {
+        fen: chess.fen(),
+        history: chess.history(),
+        lastMove,
+        updatedAt: Date.now(),
       });
     }
 
-    async function onSquareClick(r, c) {
-      const piece = board[r][c];
-      if (!selected) {
-        if (!piece) return;
-        selected = { r, c };
+    async function onSquareClick(sqName) {
+      if (chess.game_over()) return;
+
+      if (selected && legalMap.has(sqName)) {
+        const mv = legalMap.get(sqName);
+        const res = chess.move({
+          from: mv.from,
+          to: mv.to,
+          promotion: "q",
+        });
+
+        if (res) {
+          lastMove = { from: res.from, to: res.to };
+          selected = null;
+          legalMap.clear();
+          renderBoard();
+          await pushGameState();
+        }
+        return;
+      }
+
+      const p = chess.get(sqName);
+      if (p && p.color === chess.turn()) {
+        if (selected === sqName) {
+          selected = null;
+          legalMap.clear();
+          renderBoard();
+          return;
+        }
+        selected = sqName;
+        legalMap.clear();
+        chess.moves({ square: sqName, verbose: true }).forEach((m) => {
+          legalMap.set(m.to, m);
+        });
         renderBoard();
         return;
       }
 
-      if (selected.r === r && selected.c === c) {
-        selected = null;
-        renderBoard();
-        return;
-      }
-
-      const movingPiece = board[selected.r][selected.c];
-      if (!movingPiece) {
-        selected = null;
-        renderBoard();
-        return;
-      }
-
-      const from = FILES[selected.c] + (8 - selected.r);
-      const to = FILES[c] + (8 - r);
-      board[r][c] = movingPiece;
-      board[selected.r][selected.c] = "";
-      const note = `${movingPiece} ${from}→${to}`;
-      moves.push(note);
-      turn = isWhitePiece(movingPiece) ? "black" : "white";
       selected = null;
-      document.getElementById("last-move").textContent = note;
+      legalMap.clear();
       renderBoard();
-      await saveGameState();
     }
 
-    function setStatus(text, color = "#fbbf24") {
+    function setRoomMsg(text, color = "#e5b242") {
       const el = document.getElementById("room-status");
       el.style.color = color;
       el.textContent = text;
     }
 
-    function addChatMessage(sender, text) {
+    function addChatLine(sender, text) {
       const box = document.getElementById("chat-box");
-      const line = document.createElement("div");
-      line.style.marginBottom = "6px";
-      const strong = document.createElement("strong");
-      strong.style.color = "#d4af37";
-      strong.textContent = `${sender}: `;
-      const span = document.createElement("span");
-      span.textContent = text;
-      line.appendChild(strong);
-      line.appendChild(span);
-      box.appendChild(line);
+      const div = document.createElement("div");
+      div.className = "chat-line";
+
+      const who = document.createElement("span");
+      who.className = "chat-who";
+      who.textContent = `${sender}: `;
+
+      const msg = document.createElement("span");
+      msg.textContent = text;
+
+      div.appendChild(who);
+      div.appendChild(msg);
+      box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("join-room-btn").addEventListener("click", async () => {
+    async function connectRoom(roomCode, secretMode) {
+      currentRoom = roomCode;
+      isSecret = secretMode;
+      selected = null;
+      legalMap.clear();
+
+      if (unsubGame) {
+        unsubGame();
+        unsubGame = null;
+      }
+      if (unsubChat) {
+        unsubChat();
+        unsubChat = null;
+      }
+
+      const roomRef = ref(db, `rooms/${currentRoom}`);
+      const snap = await get(roomRef);
+
+      if (!snap.exists()) {
+        chess.reset();
+        lastMove = null;
+        await set(roomRef, {
+          createdAt: Date.now(),
+          host: myName,
+          secret: secretMode,
+          game: {
+            fen: chess.fen(),
+            history: [],
+            lastMove: null,
+            updatedAt: Date.now(),
+          },
+        });
+      }
+
+      const tag = document.getElementById("room-tag");
+      const chatPanel = document.getElementById("chat-panel");
+
+      if (secretMode) {
+        tag.textContent = `Maxfiy: ${currentRoom}`;
+        tag.style.color = "#86efac";
+        chatPanel.style.display = "block";
+        document.getElementById("chat-box").innerHTML = "";
+        setRoomMsg(
+          `"${currentRoom}" maxfiy xonasi tayyor. Kodni faqat o'zingiz tanlagan odamga bering.`,
+          "#86efac"
+        );
+
+        unsubChat = onChildAdded(ref(db, `rooms/${currentRoom}/messages`), (child) => {
+          const val = child.val();
+          if (val && val.sender && val.text) {
+            addChatLine(val.sender, val.text);
+          }
+        });
+      } else {
+        tag.textContent = "Oddiy onlayn (PUBLIC)";
+        tag.style.color = "#93c5fd";
+        chatPanel.style.display = "none";
+        setRoomMsg("Oddiy onlayn rejim: yangi kirganlar umumiy taxtada o'ynaydi.", "#93c5fd");
+      }
+
+      unsubGame = onValue(ref(db, `rooms/${currentRoom}/game`), (gSnap) => {
+        const g = gSnap.val();
+        if (g && g.fen && chess.load(g.fen)) {
+          lastMove = g.lastMove || null;
+          selected = null;
+          legalMap.clear();
+          renderBoard();
+        }
+      });
+    }
+
+    document.getElementById("join-btn").addEventListener("click", async () => {
       const code = document
         .getElementById("promo-input")
         .value.trim()
@@ -348,69 +856,39 @@
         .replace(/[^A-Z0-9_-]/g, "");
 
       if (!code) {
-        setStatus("Iltimos, promo-kod kiriting!", "#ef4444");
+        setRoomMsg("Maxfiy xona uchun promo-kod kiriting!", "#f87171");
         return;
       }
 
-      if (!firebaseReady) {
-        setStatus(
-          "Xato: index.html ichiga Firebase databaseURL havolasi qo'yilmagan!",
-          "#ef4444"
-        );
-        return;
-      }
+      await connectRoom(code, true);
+    });
 
-      activePromo = code;
-      document.getElementById("room-badge").textContent = `Xona: ${code}`;
+    document.getElementById("public-btn").addEventListener("click", async () => {
+      document.getElementById("promo-input").value = "";
+      await connectRoom("PUBLIC", false);
+    });
 
-      const roomRef = ref(db, `rooms/${code}`);
-      const snap = await get(roomRef);
+    document.getElementById("reset-btn").addEventListener("click", async () => {
+      chess.reset();
+      lastMove = null;
+      selected = null;
+      legalMap.clear();
+      renderBoard();
+      await pushGameState();
+    });
 
-      if (!snap.exists()) {
-        await set(roomRef, {
-          createdAt: Date.now(),
-          host: myName,
-          game: { board: INITIAL_BOARD, turn: "white", moves: [], lastMove: "" },
-        });
-        setStatus(
-          `"${code}" xonasi ochildi! Kodni do'stingizga bering.`,
-          "#22c55e"
-        );
-      } else {
-        setStatus(`"${code}" maxfiy xonasiga ulandingiz!`, "#22c55e");
-      }
-
-      document.getElementById("room-panel").style.display = "block";
-      document.getElementById("chat-box").innerHTML = "";
-
-      if (unsubscribeBoard) unsubscribeBoard();
-      unsubscribeBoard = onValue(ref(db, `rooms/${code}/game`), (s) => {
-        const g = s.val();
-        if (g && Array.isArray(g.board)) {
-          board = g.board;
-          turn = g.turn || "white";
-          moves = g.moves || [];
-          if (g.lastMove) {
-            document.getElementById("last-move").textContent = g.lastMove;
-          }
-          renderBoard();
-        }
-      });
-
-      onChildAdded(ref(db, `rooms/${code}/messages`), (data) => {
-        const msg = data.val();
-        if (msg && msg.sender && msg.text) {
-          addChatMessage(msg.sender, msg.text);
-        }
-      });
+    document.getElementById("flip-btn").addEventListener("click", () => {
+      flipped = !flipped;
+      renderBoard();
     });
 
     document.getElementById("send-chat-btn").addEventListener("click", async () => {
+      if (!isSecret) return;
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
-      if (!text || !activePromo || !db) return;
+      if (!text) return;
 
-      await push(ref(db, `rooms/${activePromo}/messages`), {
+      await push(ref(db, `rooms/${currentRoom}/messages`), {
         sender: myName,
         text,
         time: Date.now(),
@@ -419,6 +897,7 @@
     });
 
     renderBoard();
+    connectRoom("PUBLIC", false);
   </script>
 </body>
 </html>
