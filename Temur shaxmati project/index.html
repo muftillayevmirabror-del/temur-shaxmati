@@ -431,7 +431,7 @@
       <div class="brand-mark">♔</div>
       <div>
         <div class="brand-name">TEMUR SHAXMATI</div>
-        <div class="brand-sub">ONLAYN ARENA • MAXFIY XONA & CHAT</div>
+        <div class="brand-sub">1V1 ONLAYN JUFTLASH • MAXFIY XONA & CHAT</div>
       </div>
     </div>
     <div id="user-chip" class="user-chip">@guest</div>
@@ -442,15 +442,15 @@
       <div class="status-strip">
         <div class="turn-indicator">
           <span id="turn-dot" class="turn-dot"></span>
-          <span id="status-text">Yurish: Oq donalar</span>
+          <span id="status-text">Raqib kutilmoqda...</span>
         </div>
-        <span id="room-tag" class="room-tag">Oddiy onlayn (PUBLIC)</span>
+        <span id="room-tag" class="room-tag">1v1 Onlayn</span>
       </div>
 
       <div class="player-bar top-bar">
         <div class="player-left">
           <span id="top-side-pill" class="side-pill side-black">Qora</span>
-          <span id="top-player-label" class="player-name">Raqib (Onlayn)</span>
+          <span id="top-player-label" class="player-name">Raqib kutilmoqda...</span>
         </div>
         <div id="top-captured" class="captured-row"></div>
       </div>
@@ -470,7 +470,7 @@
       <div class="controls">
         <button id="reset-btn" type="button" class="btn-dark">Yangi o'yin</button>
         <button id="flip-btn" type="button" class="btn-dark">Taxtani burish</button>
-        <button id="public-btn" type="button" class="btn-blue">Oddiy onlayn</button>
+        <button id="rematch-queue-btn" type="button" class="btn-blue">Yangi raqib topish</button>
       </div>
     </section>
 
@@ -486,8 +486,8 @@
       <div class="card">
         <h3 class="card-title"><span>Maxsus xona (Promo-kod + Chat)</span></h3>
         <p class="desc">
-          Promo-kod kiritilmasa, foydalanuvchi <b>oddiy onlayn</b> rejimda o‘ynaydi.
-          O‘zingiz istagan promo-kodni yozib, kodni faqat tanlagan odamingizga bersangiz — ikkingiz <b>maxfiy xona va chat</b>da o‘ynaysiz.
+          Promo-kod kiritilmasa, o‘yinchilar avtomatik <b>2 kishidan 1v1 onlayn</b> juftlanadi (100 kishi kirsa ham har kim o‘z raqibi bilan alohida o‘ynaydi, chatsiz).
+          O‘zingiz istagan promo-kodni kiritib, kodni faqat tanlagan odamingizga bersangiz — ikkingiz <b>maxfiy xona va chat</b>da o‘ynaysiz.
         </p>
 
         <div class="row">
@@ -500,7 +500,7 @@
           <button id="join-btn" type="button" class="btn-gold">KIRISH</button>
         </div>
 
-        <div id="room-status" class="status-msg">Oddiy onlayn rejim faol.</div>
+        <div id="room-status" class="status-msg">1v1 onlayn juftlash tayyor.</div>
 
         <div id="chat-panel" style="display: none;">
           <div id="chat-box" class="chat-box"></div>
@@ -523,6 +523,8 @@
       onValue,
       set,
       get,
+      runTransaction,
+      remove,
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
@@ -539,6 +541,9 @@
     }
 
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const myId = tgUser && tgUser.id
+      ? String(tgUser.id)
+      : "u_" + Math.random().toString(36).slice(2, 10);
     const myName = tgUser
       ? tgUser.username
         ? "@" + tgUser.username
@@ -568,12 +573,22 @@
     let lastMove = null;
     let flipped = false;
 
-    let currentRoom = "PUBLIC";
+    // currentDbPath: masalan "public_matches/match_123" yoki "rooms/TEMUR99"
+    let currentDbPath = null;
     let isSecret = false;
+    let myColor = null; // "w" | "b" | null (null = erkin/tomoshabin yoki promo xona)
+    let playersInfo = { white: null, black: null };
+    let isWaitingMatch = false;
+
     let unsubGame = null;
     let unsubChat = null;
+    let unsubMatch = null;
+    let myQueueRef = null;
 
     function getStatusLabel() {
+      if (isWaitingMatch) {
+        return "Raqib kutilmoqda (navbatda)...";
+      }
       const turnText = chess.turn() === "w" ? "Oq donalar" : "Qora donalar";
       if (chess.in_checkmate()) {
         const winner = chess.turn() === "w" ? "Qora donalar" : "Oq donalar";
@@ -585,7 +600,35 @@
       if (chess.in_check()) {
         return `Shoh! Yurish: ${turnText}`;
       }
+      if (!isSecret && myColor) {
+        const yours = chess.turn() === myColor ? "Sizning navbatingiz!" : "Raqib navbati";
+        return `${turnText} • ${yours}`;
+      }
       return `Yurish: ${turnText}`;
+    }
+
+    function updatePlayerBars() {
+      const bottomSide = flipped ? "b" : "w";
+      const topSide = flipped ? "w" : "b";
+
+      const whiteName = playersInfo.white ? playersInfo.white.name : "Oq o'yinchi";
+      const blackName = playersInfo.black
+        ? playersInfo.black.name
+        : isSecret
+          ? "Ikkinchi o'yinchi"
+          : "Raqib kutilmoqda...";
+
+      document.getElementById("top-side-pill").textContent = topSide === "w" ? "Oq" : "Qora";
+      document.getElementById("top-side-pill").className =
+        "side-pill " + (topSide === "w" ? "side-white" : "side-black");
+      document.getElementById("top-player-label").textContent =
+        topSide === "w" ? whiteName : blackName;
+
+      document.getElementById("bottom-side-pill").textContent = bottomSide === "w" ? "Oq" : "Qora";
+      document.getElementById("bottom-side-pill").className =
+        "side-pill " + (bottomSide === "w" ? "side-white" : "side-black");
+      document.getElementById("bottom-player-label").textContent =
+        bottomSide === "w" ? `${whiteName}` : `${blackName}`;
     }
 
     function updateCapturedPieces() {
@@ -613,14 +656,6 @@
 
       const bottomSide = flipped ? "b" : "w";
       const topSide = flipped ? "w" : "b";
-
-      document.getElementById("top-side-pill").textContent = topSide === "w" ? "Oq" : "Qora";
-      document.getElementById("top-side-pill").className =
-        "side-pill " + (topSide === "w" ? "side-white" : "side-black");
-
-      document.getElementById("bottom-side-pill").textContent = bottomSide === "w" ? "Oq" : "Qora";
-      document.getElementById("bottom-side-pill").className =
-        "side-pill " + (bottomSide === "w" ? "side-white" : "side-black");
 
       document.getElementById("top-captured").textContent =
         topSide === "w" ? lostByWhite.join("") : lostByBlack.join("");
@@ -698,11 +733,13 @@
         movesList.textContent = items.join("  •  ");
       }
 
+      updatePlayerBars();
       updateCapturedPieces();
     }
 
     async function pushGameState() {
-      await set(ref(db, `rooms/${currentRoom}/game`), {
+      if (!currentDbPath) return;
+      await set(ref(db, `${currentDbPath}/game`), {
         fen: chess.fen(),
         history: chess.history(),
         lastMove,
@@ -710,8 +747,17 @@
       });
     }
 
+    function canControlTurn() {
+      if (chess.game_over()) return false;
+      if (isWaitingMatch) return false;
+      if (!isSecret && myColor) {
+        return chess.turn() === myColor;
+      }
+      return true;
+    }
+
     async function onSquareClick(sqName) {
-      if (chess.game_over()) return;
+      if (!canControlTurn()) return;
 
       if (selected && legalMap.has(sqName)) {
         const mv = legalMap.get(sqName);
@@ -777,12 +823,7 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    async function connectRoom(roomCode, secretMode) {
-      currentRoom = roomCode;
-      isSecret = secretMode;
-      selected = null;
-      legalMap.clear();
-
+    function cleanupSubscriptions() {
       if (unsubGame) {
         unsubGame();
         unsubGame = null;
@@ -791,53 +832,64 @@
         unsubChat();
         unsubChat = null;
       }
-
-      const roomRef = ref(db, `rooms/${currentRoom}`);
-      const snap = await get(roomRef);
-
-      if (!snap.exists()) {
-        chess.reset();
-        lastMove = null;
-        await set(roomRef, {
-          createdAt: Date.now(),
-          host: myName,
-          secret: secretMode,
-          game: {
-            fen: chess.fen(),
-            history: [],
-            lastMove: null,
-            updatedAt: Date.now(),
-          },
-        });
+      if (unsubMatch) {
+        unsubMatch();
+        unsubMatch = null;
       }
+    }
+
+    async function subscribeToMatchPath(dbPath, secretMode, assignedColor = null) {
+      cleanupSubscriptions();
+      currentDbPath = dbPath;
+      isSecret = secretMode;
+      myColor = assignedColor;
+      isWaitingMatch = false;
+      selected = null;
+      legalMap.clear();
+      flipped = assignedColor === "b";
 
       const tag = document.getElementById("room-tag");
       const chatPanel = document.getElementById("chat-panel");
 
       if (secretMode) {
-        tag.textContent = `Maxfiy: ${currentRoom}`;
+        const roomCode = dbPath.replace(/^rooms\//, "");
+        tag.textContent = `Maxfiy: ${roomCode}`;
         tag.style.color = "#86efac";
         chatPanel.style.display = "block";
         document.getElementById("chat-box").innerHTML = "";
         setRoomMsg(
-          `"${currentRoom}" maxfiy xonasi tayyor. Kodni faqat o'zingiz tanlagan odamga bering.`,
+          `"${roomCode}" maxfiy xonasi tayyor. Kodni faqat o'zingiz tanlagan odamga bering.`,
           "#86efac"
         );
 
-        unsubChat = onChildAdded(ref(db, `rooms/${currentRoom}/messages`), (child) => {
+        unsubChat = onChildAdded(ref(db, `${currentDbPath}/messages`), (child) => {
           const val = child.val();
           if (val && val.sender && val.text) {
             addChatLine(val.sender, val.text);
           }
         });
       } else {
-        tag.textContent = "Oddiy onlayn (PUBLIC)";
+        const shortId = dbPath.split("/").pop();
+        tag.textContent = `1v1 • ${shortId}`;
         tag.style.color = "#93c5fd";
         chatPanel.style.display = "none";
-        setRoomMsg("Oddiy onlayn rejim: yangi kirganlar umumiy taxtada o'ynaydi.", "#93c5fd");
+        const colorLabel = assignedColor === "w" ? "Oq" : "Qora";
+        setRoomMsg(
+          `1v1 onlayn o'yin boshlandi. Siz: ${colorLabel} donalar (chatsiz).`,
+          "#93c5fd"
+        );
       }
 
-      unsubGame = onValue(ref(db, `rooms/${currentRoom}/game`), (gSnap) => {
+      unsubMatch = onValue(ref(db, `${currentDbPath}/players`), (pSnap) => {
+        const pVal = pSnap.val() || {};
+        playersInfo = {
+          white: pVal.white || null,
+          black: pVal.black || null,
+        };
+        updatePlayerBars();
+      });
+
+      unsubGame = onValue(ref(db, `${currentDbPath}/game`), (gSnap) => {
         const g = gSnap.val();
         if (g && g.fen && chess.load(g.fen)) {
           lastMove = g.lastMove || null;
@@ -846,6 +898,141 @@
           renderBoard();
         }
       });
+    }
+
+    async function startPublicMatchmaking() {
+      cleanupSubscriptions();
+      isSecret = false;
+      myColor = null;
+      isWaitingMatch = true;
+      flipped = false;
+      chess.reset();
+      lastMove = null;
+      playersInfo = { white: null, black: null };
+      renderBoard();
+
+      document.getElementById("room-tag").textContent = "Navbat kutilmoqda";
+      document.getElementById("room-tag").style.color = "#93c5fd";
+      document.getElementById("chat-panel").style.display = "none";
+      setRoomMsg("1v1 onlayn juftlash: raqib qidirilmoqda...", "#93c5fd");
+
+      const queueRef = ref(db, "public_queue");
+      myQueueRef = ref(db, `public_queue/${myId}`);
+
+      const snap = await get(queueRef);
+      const queueData = snap.val() || {};
+
+      // Kutayotgan boshqa o'yinchini topish
+      const waitingEntry = Object.entries(queueData).find(
+        ([uid, item]) => uid !== myId && item && item.status === "waiting" && item.matchId
+      );
+
+      if (waitingEntry) {
+        const [hostId, hostItem] = waitingEntry;
+        const matchId = hostItem.matchId;
+        const matchPath = `public_matches/${matchId}`;
+
+        // Kutayotgan o'yinchini navbatdan olib, o'yinga qora o'yinchi sifatida qo'shish
+        let claimed = false;
+        await runTransaction(ref(db, `public_queue/${hostId}`), (curr) => {
+          if (!curr || curr.status !== "waiting" || curr.matchId !== matchId) {
+            return curr;
+          }
+          claimed = true;
+          return {
+            ...curr,
+            status: "matched",
+            opponentId: myId,
+            opponentName: myName,
+          };
+        });
+
+        if (claimed) {
+          await set(ref(db, `${matchPath}/players/black`), {
+            id: myId,
+            name: myName,
+          });
+          await remove(ref(db, `public_queue/${hostId}`));
+          await subscribeToMatchPath(matchPath, false, "b");
+          return;
+        }
+      }
+
+      // Aks holda o'zimiz yangi 1v1 o'yin ochib, navbatda kutamiz
+      const matchId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const matchPath = `public_matches/${matchId}`;
+
+      chess.reset();
+      await set(ref(db, matchPath), {
+        createdAt: Date.now(),
+        players: {
+          white: { id: myId, name: myName },
+          black: null,
+        },
+        game: {
+          fen: chess.fen(),
+          history: [],
+          lastMove: null,
+          updatedAt: Date.now(),
+        },
+      });
+
+      await set(myQueueRef, {
+        id: myId,
+        name: myName,
+        matchId,
+        status: "waiting",
+        createdAt: Date.now(),
+      });
+
+      unsubMatch = onValue(myQueueRef, async (qSnap) => {
+        const val = qSnap.val();
+        if (val && val.status === "matched" && val.matchId) {
+          await remove(myQueueRef);
+          await subscribeToMatchPath(`public_matches/${val.matchId}`, false, "w");
+        }
+      });
+    }
+
+    async function connectSecretRoom(roomCode) {
+      if (myQueueRef) {
+        await remove(myQueueRef);
+        myQueueRef = null;
+      }
+
+      const roomPath = `rooms/${roomCode}`;
+      const roomRef = ref(db, roomPath);
+      const snap = await get(roomRef);
+
+      if (!snap.exists()) {
+        chess.reset();
+        lastMove = null;
+        await set(roomRef, {
+          createdAt: Date.now(),
+          host: myName,
+          secret: true,
+          players: {
+            white: { id: myId, name: myName },
+            black: null,
+          },
+          game: {
+            fen: chess.fen(),
+            history: [],
+            lastMove: null,
+            updatedAt: Date.now(),
+          },
+        });
+      } else {
+        const existing = snap.val() || {};
+        const players = existing.players || {};
+        if (!players.white) {
+          await set(ref(db, `${roomPath}/players/white`), { id: myId, name: myName });
+        } else if (players.white.id !== myId && !players.black) {
+          await set(ref(db, `${roomPath}/players/black`), { id: myId, name: myName });
+        }
+      }
+
+      await subscribeToMatchPath(roomPath, true, null);
     }
 
     document.getElementById("join-btn").addEventListener("click", async () => {
@@ -860,15 +1047,16 @@
         return;
       }
 
-      await connectRoom(code, true);
+      await connectSecretRoom(code);
     });
 
-    document.getElementById("public-btn").addEventListener("click", async () => {
+    document.getElementById("rematch-queue-btn").addEventListener("click", async () => {
       document.getElementById("promo-input").value = "";
-      await connectRoom("PUBLIC", false);
+      await startPublicMatchmaking();
     });
 
     document.getElementById("reset-btn").addEventListener("click", async () => {
+      if (isWaitingMatch) return;
       chess.reset();
       lastMove = null;
       selected = null;
@@ -883,12 +1071,12 @@
     });
 
     document.getElementById("send-chat-btn").addEventListener("click", async () => {
-      if (!isSecret) return;
+      if (!isSecret || !currentDbPath) return;
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
       if (!text) return;
 
-      await push(ref(db, `rooms/${currentRoom}/messages`), {
+      await push(ref(db, `${currentDbPath}/messages`), {
         sender: myName,
         text,
         time: Date.now(),
@@ -896,8 +1084,14 @@
       input.value = "";
     });
 
+    window.addEventListener("beforeunload", () => {
+      if (myQueueRef) {
+        remove(myQueueRef);
+      }
+    });
+
     renderBoard();
-    connectRoom("PUBLIC", false);
+    startPublicMatchmaking();
   </script>
 </body>
 </html>
