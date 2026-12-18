@@ -11,8 +11,8 @@
       --bg-app: #0c1018;
       --bg-surface: #141b28;
       --bg-elevated: #1c2638;
-      --border: rgba(212, 175, 55, 0.26);
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --border: rgba(212, 175, 55, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.09);
       --text-main: #f5f2ea;
       --text-muted: #9aa6b8;
       --gold: #e5b242;
@@ -21,15 +21,12 @@
       --blue: #3b82f6;
       --sq-light: #ead9b5;
       --sq-dark: #5c4328;
-      --sq-select: rgba(212, 175, 55, 0.45);
-      --sq-last: rgba(250, 204, 21, 0.56);
-      --sq-check: rgba(220, 38, 38, 0.82);
+      --sq-select: rgba(229, 178, 66, 0.36);
+      --sq-last: rgba(250, 204, 21, 0.48);
+      --sq-check: rgba(220, 38, 38, 0.78);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
@@ -45,426 +42,141 @@
       align-items: center;
       gap: 10px;
       padding: 11px 16px;
-      background: rgba(20, 27, 40, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(20, 27, 40, 0.95);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(145deg, #f2d06b, #9e7315);
-      color: var(--gold-ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 900;
-      flex-shrink: 0;
+      color: var(--gold-ink); display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; flex-shrink: 0;
     }
-
-    .brand-name {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      line-height: 1.15;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .brand-name { font-size: 15px; font-weight: 800; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
     .user-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; background: var(--bg-elevated);
+      border: 1px solid var(--border); color: var(--gold); font-size: 12px; font-weight: 700;
       white-space: nowrap;
     }
 
     .page {
-      max-width: 1100px;
-      margin: 16px auto;
-      padding: 0 12px 28px;
-      display: grid;
-      grid-template-columns: minmax(280px, 540px) 1fr;
-      gap: 16px;
-      align-items: start;
+      max-width: 1100px; margin: 16px auto; padding: 0 12px 28px;
+      display: grid; grid-template-columns: minmax(280px, 540px) 1fr; gap: 16px; align-items: start;
     }
-
-    @media (max-width: 860px) {
-      .page {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-    }
+    @media (max-width: 860px) { .page { grid-template-columns: 1fr; gap: 12px; } }
 
     .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
-
-    .card + .card {
-      margin-top: 12px;
-    }
-
+    .card + .card { margin-top: 12px; }
     .card-title {
-      margin: 0 0 8px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.6px;
+      text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between;
     }
 
     .player-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--border-soft); font-size: 13px;
     }
+    .player-bar.active-turn { border-color: var(--gold); }
+    .top-bar { margin-bottom: 8px; }
+    .bottom-bar { margin-top: 8px; }
+    .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .side-pill { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .side-white { background: #f5f2eb; color: #181612; }
+    .side-black { background: #141310; color: #f3efe6; border: 1px solid #4b453b; }
+    .player-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .captured-row { font-size: 14px; letter-spacing: 1px; color: var(--text-muted); min-height: 18px; }
 
-    .player-bar.active-turn {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(229, 178, 66, 0.25);
-    }
-
-    .player-bar.top-bar { margin-bottom: 8px; }
-    .player-bar.bottom-bar { margin-top: 8px; }
-
-    .player-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .side-pill {
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .side-white {
-      background: #f5f2eb;
-      color: #181612;
-    }
-
-    .side-black {
-      background: #141310;
-      color: #f3efe6;
-      border: 1px solid #4b453b;
-    }
-
-    .player-name {
-      font-weight: 700;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .captured-row {
-      font-size: 14px;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      min-height: 18px;
-      text-align: right;
-    }
-
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-    }
-
-    .turn-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-    }
-
-    .turn-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-    }
-
+    .status-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+    .turn-indicator { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+    .turn-dot { width: 11px; height: 11px; border-radius: 50%; background: #ffffff; border: 1px solid rgba(255,255,255,0.45); }
     .turn-dot.black { background: #181612; }
-
-    .room-tag {
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      font-size: 11px;
-      font-weight: 700;
-      color: #93c5fd;
-    }
+    .room-tag { padding: 3px 9px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border-soft); font-size: 11px; font-weight: 700; color: #93c5fd; }
 
     .board-frame {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      padding: 6px;
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; padding: 6px;
       background: linear-gradient(145deg, rgba(229, 178, 66, 0.42), rgba(229, 178, 66, 0.08));
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
     }
-
     .board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      width: 100%;
-      height: 100%;
-      border-radius: 8px;
-      overflow: hidden;
-      user-select: none;
+      display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+      width: 100%; height: 100%; border-radius: 8px; overflow: hidden; user-select: none;
     }
 
     .sq {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(23px, 6.1vw, 44px);
-      cursor: pointer;
-      transition: background-color 0.14s ease;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      font-size: clamp(23px, 6.1vw, 44px); cursor: pointer;
     }
-
     .sq.light { background: var(--sq-light); color: #1c1917; }
     .sq.dark  { background: var(--sq-dark);  color: #fff8e7; }
-    .sq.last  { box-shadow: inset 0 0 0 999px var(--sq-last); }
-    .sq.check { box-shadow: inset 0 0 0 999px var(--sq-check); }
-
+    .sq.last  { background-image: linear-gradient(var(--sq-last), var(--sq-last)); }
+    .sq.check { background-image: linear-gradient(var(--sq-check), var(--sq-check)); }
     .sq.selected {
-      box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 999px var(--sq-select);
+      background-image: linear-gradient(var(--sq-select), var(--sq-select));
+      outline: 3px solid #facc15;
+      outline-offset: -3px;
     }
-
     .sq.move-dot::after {
-      content: "";
-      width: 28%;
-      height: 28%;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.72);
-      pointer-events: none;
+      content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%;
+      background: rgba(16, 185, 129, 0.85); border: 2px solid rgba(255, 255, 255, 0.7);
+      z-index: 3; pointer-events: none;
     }
-
     .sq.move-cap {
-      box-shadow: inset 0 0 0 4px rgba(185, 28, 28, 0.78);
+      outline: 4px solid rgba(220, 38, 38, 0.9);
+      outline-offset: -4px;
     }
+    .piece-glyph { position: relative; z-index: 2; line-height: 1; }
+    .coord-r { position: absolute; top: 2px; left: 4px; font-size: 10px; font-weight: 800; opacity: 0.72; pointer-events: none; z-index: 1; }
+    .coord-f { position: absolute; bottom: 2px; right: 4px; font-size: 10px; font-weight: 800; opacity: 0.72; pointer-events: none; z-index: 1; }
 
-    .sq span.piece-glyph {
-      transition: transform 0.14s ease;
-    }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 480px) { .controls { grid-template-columns: 1fr; } }
 
-    .sq.last span.piece-glyph {
-      transform: scale(1.08);
-    }
+    .replay-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .replay-label { font-size: 11px; color: var(--gold); font-weight: 700; }
 
-    .coord-r {
-      position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      opacity: 0.72;
-      pointer-events: none;
-    }
-
-    .coord-f {
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      opacity: 0.72;
-      pointer-events: none;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .replay-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .replay-label {
-      font-size: 11px;
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    @media (max-width: 480px) {
-      .controls { grid-template-columns: 1fr; }
-    }
-
-    button {
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
+    button { padding: 9px 12px; border-radius: 9px; border: 1px solid transparent; font-weight: 700; font-size: 12px; cursor: pointer; }
     button:active { transform: scale(0.98); }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #f0cf67, #b5891d);
-      color: var(--gold-ink);
-    }
-
+    .btn-gold { background: linear-gradient(135deg, #f0cf67, #b5891d); color: var(--gold-ink); }
     .btn-green { background: var(--green); color: #ffffff; }
-    .btn-blue  { background: var(--blue);  color: #ffffff; }
-
-    .btn-dark {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border-color: var(--border-soft);
-    }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-dark { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-soft); }
 
     .row { display: flex; gap: 8px; }
-
     input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-app);
-      color: var(--text-main);
-      font-size: 13px;
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border-soft); background: var(--bg-app); color: var(--text-main); font-size: 13px;
     }
+    input[type="text"]:focus { outline: none; border-color: var(--gold); }
 
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    .desc {
-      margin: 0 0 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .status-msg {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
-    }
+    .desc { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+    .status-msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--gold); word-break: break-word; }
 
     .moves-list {
-      max-height: 140px;
-      overflow-y: auto;
-      background: var(--bg-app);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
-      line-height: 1.65;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      max-height: 140px; overflow-y: auto; background: var(--bg-app); border: 1px solid var(--border-soft);
+      border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.65; display: flex; flex-wrap: wrap; gap: 5px;
     }
-
-    .move-chip {
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      cursor: pointer;
-    }
-
-    .move-chip.active {
-      background: var(--gold);
-      color: var(--gold-ink);
-      font-weight: 800;
-    }
+    .move-chip { padding: 2px 6px; border-radius: 6px; background: var(--bg-elevated); cursor: pointer; }
+    .move-chip.active { background: var(--gold); color: var(--gold-ink); font-weight: 800; }
 
     .chat-box {
-      height: 195px;
-      overflow-y: auto;
-      background: var(--bg-app);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 10px;
-      margin: 10px 0 8px;
-      font-size: 13px;
+      height: 195px; overflow-y: auto; background: var(--bg-app); border: 1px solid var(--border-soft);
+      border-radius: 9px; padding: 10px; margin: 10px 0 8px; font-size: 13px;
     }
-
     .chat-line { margin-bottom: 6px; word-break: break-word; }
     .chat-who { font-weight: 700; color: var(--gold); }
 
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      place-items: center;
-      z-index: 60;
-    }
-
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; place-items: center; z-index: 60; }
     .modal.open { display: grid; }
-
-    .modal-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      gap: 8px;
-    }
-
+    .modal-box { background: var(--bg-surface); border: 1px solid var(--gold); border-radius: 14px; padding: 14px; display: flex; gap: 8px; }
     .modal-box button { font-size: 26px; padding: 10px 14px; }
   </style>
 </head>
@@ -541,7 +253,7 @@
         <h3 class="card-title"><span>Maxsus xona (Promo-kod + Chat)</span></h3>
         <p class="desc">
           Promo-kod kiritilmasa, o‘yinchilar avtomatik <b>2 kishidan 1v1 onlayn</b> juftlanadi (chatsiz).
-          Maxfiy xonani faqat <b>@mirabror321</b> yarata oladi — qolganlar faqat tayyor promo-kod bilan kiradi.
+          Maxfiy xonani faqat <b>@mirabror321</b> yarata oladi; qolganlar faqat tayyor promo-kod bilan kiradi.
         </p>
 
         <div class="row" style="margin-bottom:8px;">
@@ -554,8 +266,8 @@
           <button id="join-btn" type="button" class="btn-gold">KIRISH</button>
         </div>
 
-        <div class="row" id="admin-create-row" style="display: none;">
-          <button id="gen-promo-btn" type="button" class="btn-dark">Tez promo-kod yaratish</button>
+        <div class="row" id="admin-create-row" style="display:none; margin-bottom:8px;">
+          <button id="gen-promo-btn" type="button" class="btn-dark">Tez promo-kod</button>
           <button id="create-room-btn" type="button" class="btn-green">Maxfiy xona yaratish</button>
         </div>
 
@@ -596,7 +308,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_USERNAMES = ["mirabror321"];
-    const ADMIN_IDS = []; // Ixtiyoriy: Telegram ID yozish mumkin
+    const ADMIN_IDS = [];
 
     const firebaseConfig = {
       databaseURL: "https://temur-shaxmati-2125d-default-rtdb.firebaseio.com",
@@ -633,8 +345,7 @@
     }
 
     if (typeof window.Chess !== "function") {
-      document.getElementById("status-text").textContent =
-        "Xato: chess.js kutubxonasi yuklanmadi.";
+      document.getElementById("status-text").textContent = "Xato: chess.js yuklanmadi.";
       throw new Error("chess.js failed to load");
     }
 
@@ -642,7 +353,6 @@
       pw: "♙", rw: "♖", nw: "♘", bw: "♗", qw: "♕", kw: "♔",
       pb: "♟", rb: "♜", nb: "♞", bb: "♝", qb: "♛", kb: "♚",
     };
-
     const START_COUNTS = { p: 8, r: 2, n: 2, b: 2, q: 1, k: 1 };
     const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
     const chess = new window.Chess();
@@ -661,11 +371,18 @@
     let myColor = null;
     let playersInfo = { white: null, black: null };
     let isWaitingMatch = false;
+    let moveHistoryCache = [];
 
     let unsubGame = null;
     let unsubChat = null;
     let unsubMatch = null;
     let myQueueRef = null;
+
+    function setRoomMsg(text, color = "#e5b242") {
+      const el = document.getElementById("room-status");
+      el.style.color = color;
+      el.textContent = text;
+    }
 
     function playSound(kind) {
       if (!soundEnabled) return;
@@ -684,17 +401,6 @@
       tg?.HapticFeedback?.impactOccurred(kind === "capture" ? "medium" : "light");
     }
 
-    function getReplayBoard() {
-      const verboseHistory = chess.history({ verbose: true });
-      const limit = viewMoveIndex === null ? verboseHistory.length : viewMoveIndex;
-      const temp = new window.Chess();
-      for (let i = 0; i < limit; i++) {
-        temp.move(verboseHistory[i]);
-      }
-      const activeLast = limit > 0 ? verboseHistory[limit - 1] : null;
-      return { temp, verboseHistory, limit, activeLast };
-    }
-
     function findKingSquare(boardInstance, color) {
       const grid = boardInstance.board();
       for (let r = 0; r < 8; r++) {
@@ -708,32 +414,23 @@
       return null;
     }
 
-    function getStatusLabel(activeBoard) {
-      if (isWaitingMatch) {
-        return "Raqib kutilmoqda (navbatda)...";
+    function getReplayBoard() {
+      const history = chess.history();
+      const effectiveHistory = history.length ? history : moveHistoryCache;
+      const limit = viewMoveIndex === null ? effectiveHistory.length : viewMoveIndex;
+      const temp = new window.Chess();
+      let activeLast = null;
+
+      for (let i = 0; i < limit; i++) {
+        const mv = temp.move(effectiveHistory[i]);
+        if (mv) activeLast = { from: mv.from, to: mv.to };
       }
-      const turnText = activeBoard.turn() === "w" ? "Oq donalar" : "Qora donalar";
-      if (activeBoard.in_checkmate()) {
-        const winner = activeBoard.turn() === "w" ? "Qora donalar" : "Oq donalar";
-        return `Mot! ${winner} yutdi`;
-      }
-      if (activeBoard.in_draw()) {
-        return "Durang";
-      }
-      if (activeBoard.in_check()) {
-        return `Shoh! Yurish: ${turnText}`;
-      }
-      if (viewMoveIndex === null && !isSecret && myColor) {
-        const yours = activeBoard.turn() === myColor ? "Sizning navbatingiz!" : "Raqib navbati";
-        return `${turnText} • ${yours}`;
-      }
-      return `Yurish: ${turnText}`;
+      return { temp, history: effectiveHistory, limit, activeLast };
     }
 
     function updatePlayerBars(turnColor) {
       const bottomSide = flipped ? "b" : "w";
       const topSide = flipped ? "w" : "b";
-
       const whiteName = playersInfo.white ? playersInfo.white.name : "Oq o'yinchi";
       const blackName = playersInfo.black
         ? playersInfo.black.name
@@ -742,16 +439,12 @@
           : "Raqib kutilmoqda...";
 
       document.getElementById("top-side-pill").textContent = topSide === "w" ? "Oq" : "Qora";
-      document.getElementById("top-side-pill").className =
-        "side-pill " + (topSide === "w" ? "side-white" : "side-black");
-      document.getElementById("top-player-label").textContent =
-        topSide === "w" ? whiteName : blackName;
+      document.getElementById("top-side-pill").className = "side-pill " + (topSide === "w" ? "side-white" : "side-black");
+      document.getElementById("top-player-label").textContent = topSide === "w" ? whiteName : blackName;
 
       document.getElementById("bottom-side-pill").textContent = bottomSide === "w" ? "Oq" : "Qora";
-      document.getElementById("bottom-side-pill").className =
-        "side-pill " + (bottomSide === "w" ? "side-white" : "side-black");
-      document.getElementById("bottom-player-label").textContent =
-        bottomSide === "w" ? whiteName : blackName;
+      document.getElementById("bottom-side-pill").className = "side-pill " + (bottomSide === "w" ? "side-white" : "side-black");
+      document.getElementById("bottom-player-label").textContent = bottomSide === "w" ? whiteName : blackName;
 
       document.getElementById("top-bar").classList.toggle("active-turn", turnColor === topSide);
       document.getElementById("bottom-bar").classList.toggle("active-turn", turnColor === bottomSide);
@@ -762,113 +455,85 @@
         w: { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 },
         b: { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 },
       };
-
-      const boardGrid = activeBoard.board();
+      const grid = activeBoard.board();
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          const item = boardGrid[r][c];
+          const item = grid[r][c];
           if (item) counts[item.color][item.type] += 1;
         }
       }
-
-      const lostByWhite = [];
-      const lostByBlack = [];
+      const lostW = [];
+      const lostB = [];
       ["q", "r", "b", "n", "p"].forEach((t) => {
-        const missW = Math.max(0, START_COUNTS[t] - counts.w[t]);
-        const missB = Math.max(0, START_COUNTS[t] - counts.b[t]);
-        for (let i = 0; i < missW; i++) lostByWhite.push(GLYPHS[t + "w"]);
-        for (let i = 0; i < missB; i++) lostByBlack.push(GLYPHS[t + "b"]);
+        for (let i = 0; i < Math.max(0, START_COUNTS[t] - counts.w[t]); i++) lostW.push(GLYPHS[t + "w"]);
+        for (let i = 0; i < Math.max(0, START_COUNTS[t] - counts.b[t]); i++) lostB.push(GLYPHS[t + "b"]);
       });
-
       const bottomSide = flipped ? "b" : "w";
       const topSide = flipped ? "w" : "b";
+      document.getElementById("top-captured").textContent = topSide === "w" ? lostW.join("") : lostB.join("");
+      document.getElementById("bottom-captured").textContent = bottomSide === "w" ? lostW.join("") : lostB.join("");
+    }
 
-      document.getElementById("top-captured").textContent =
-        topSide === "w" ? lostByWhite.join("") : lostByBlack.join("");
-      document.getElementById("bottom-captured").textContent =
-        bottomSide === "w" ? lostByWhite.join("") : lostByBlack.join("");
+    function getStatusLabel(activeBoard, isLive) {
+      if (isWaitingMatch) return "Raqib kutilmoqda (navbatda)...";
+      const turnText = activeBoard.turn() === "w" ? "Oq donalar" : "Qora donalar";
+      if (activeBoard.in_checkmate()) return `Mot! ${activeBoard.turn() === "w" ? "Qora" : "Oq"} yutdi`;
+      if (activeBoard.in_draw()) return "Durang";
+      if (activeBoard.in_check()) return `Shoh! Yurish: ${turnText}`;
+      if (isLive && !isSecret && myColor) {
+        return `${turnText} • ${activeBoard.turn() === myColor ? "Sizning navbatingiz!" : "Raqib navbati"}`;
+      }
+      return `Yurish: ${turnText}`;
     }
 
     function renderBoard() {
-      const { temp, verboseHistory, limit, activeLast } = getReplayBoard();
+      const { temp, history, limit, activeLast } = getReplayBoard();
       const isLive = viewMoveIndex === null;
-      const inCheck = temp.in_check();
-      const checkKingSq = inCheck ? findKingSquare(temp, temp.turn()) : null;
+      const checkKingSq = temp.in_check() ? findKingSquare(temp, temp.turn()) : null;
       const highlightLast = isLive ? lastMove : activeLast;
 
       const boardEl = document.getElementById("board");
       boardEl.innerHTML = "";
-
       const grid = temp.board();
-      const rOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
-      const cOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
-      rOrder.forEach((r, vr) => {
-        cOrder.forEach((c, vc) => {
+      order.forEach((r, vr) => {
+        order.forEach((c, vc) => {
           const sqName = FILES[c] + (8 - r);
           const piece = grid[r][c];
           const sq = document.createElement("div");
           sq.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
 
-          if (highlightLast && (highlightLast.from === sqName || highlightLast.to === sqName)) {
-            sq.classList.add("last");
-          }
-          if (checkKingSq === sqName) {
-            sq.classList.add("check");
-          }
-          if (isLive && selected === sqName) {
-            sq.classList.add("selected");
-          }
-          if (isLive && legalMap.has(sqName)) {
-            sq.classList.add(piece ? "move-cap" : "move-dot");
-          }
+          if (highlightLast && (highlightLast.from === sqName || highlightLast.to === sqName)) sq.classList.add("last");
+          if (checkKingSq === sqName) sq.classList.add("check");
+          if (isLive && selected === sqName) sq.classList.add("selected");
+          if (isLive && legalMap.has(sqName)) sq.classList.add(piece ? "move-cap" : "move-dot");
 
-          if (vc === 0) {
-            const rank = document.createElement("span");
-            rank.className = "coord-r";
-            rank.textContent = String(8 - r);
-            sq.appendChild(rank);
-          }
-          if (vr === 7) {
-            const file = document.createElement("span");
-            file.className = "coord-f";
-            file.textContent = FILES[c];
-            sq.appendChild(file);
-          }
-
-          if (piece) {
-            const glyph = document.createElement("span");
-            glyph.className = "piece-glyph";
-            glyph.textContent = GLYPHS[piece.type + piece.color] || "";
-            sq.appendChild(glyph);
-          }
+          if (vc === 0) sq.insertAdjacentHTML("beforeend", `<span class="coord-r">${8 - r}</span>`);
+          if (vr === 7) sq.insertAdjacentHTML("beforeend", `<span class="coord-f">${FILES[c]}</span>`);
+          if (piece) sq.insertAdjacentHTML("beforeend", `<span class="piece-glyph">${GLYPHS[piece.type + piece.color] || ""}</span>`);
 
           sq.addEventListener("click", () => onSquareClick(sqName));
           boardEl.appendChild(sq);
         });
       });
 
-      document.getElementById("turn-dot").className =
-        "turn-dot" + (temp.turn() === "b" ? " black" : "");
-      document.getElementById("status-text").textContent = getStatusLabel(temp);
-
-      document.getElementById("move-count").textContent = `${verboseHistory.length} yurish`;
-      document.getElementById("replay-label").textContent = isLive
-        ? "Jonli holat"
-        : `Ko‘rib chiqish (${limit}/${verboseHistory.length})`;
+      document.getElementById("turn-dot").className = "turn-dot" + (temp.turn() === "b" ? " black" : "");
+      document.getElementById("status-text").textContent = getStatusLabel(temp, isLive);
+      document.getElementById("move-count").textContent = `${history.length} yurish`;
+      document.getElementById("replay-label").textContent = isLive ? "Jonli holat" : `Ko'rib chiqish (${limit}/${history.length})`;
 
       const movesList = document.getElementById("moves-list");
       movesList.innerHTML = "";
-      if (!verboseHistory.length) {
+      if (!history.length) {
         movesList.textContent = "Hozircha yurishlar yo'q.";
       } else {
-        verboseHistory.forEach((m, idx) => {
+        history.forEach((san, idx) => {
           const chip = document.createElement("span");
           chip.className = "move-chip" + (idx + 1 === limit ? " active" : "");
-          const prefix = idx % 2 === 0 ? `${Math.floor(idx / 2) + 1}. ` : "";
-          chip.textContent = prefix + m.san;
+          chip.textContent = (idx % 2 === 0 ? `${Math.floor(idx / 2) + 1}. ` : "") + san;
           chip.addEventListener("click", () => {
-            viewMoveIndex = idx + 1 === verboseHistory.length ? null : idx + 1;
+            viewMoveIndex = idx + 1 === history.length ? null : idx + 1;
             selected = null;
             legalMap.clear();
             renderBoard();
@@ -884,21 +549,21 @@
 
     async function pushGameState() {
       if (!currentDbPath) return;
-      await set(ref(db, `${currentDbPath}/game`), {
-        fen: chess.fen(),
-        pgn: chess.pgn(),
-        history: chess.history(),
-        lastMove,
-        updatedAt: Date.now(),
-      });
+      try {
+        await set(ref(db, `${currentDbPath}/game`), {
+          fen: chess.fen(),
+          history: chess.history(),
+          lastMove,
+          updatedAt: Date.now(),
+        });
+      } catch (err) {
+        setRoomMsg("Firebase yozish xatosi: " + (err && err.message ? err.message : err), "#f87171");
+      }
     }
 
     function canControlTurn() {
-      if (chess.game_over()) return false;
-      if (isWaitingMatch) return false;
-      if (!isSecret && myColor) {
-        return chess.turn() === myColor;
-      }
+      if (chess.game_over() || isWaitingMatch) return false;
+      if (!isSecret && myColor) return chess.turn() === myColor;
       return true;
     }
 
@@ -906,6 +571,7 @@
       const res = chess.move({ from, to, promotion });
       if (!res) return;
       lastMove = { from: res.from, to: res.to };
+      moveHistoryCache = chess.history();
       selected = null;
       legalMap.clear();
       viewMoveIndex = null;
@@ -924,13 +590,8 @@
 
       if (selected && legalMap.has(sqName)) {
         const mv = legalMap.get(sqName);
-        const movingPiece = chess.get(selected);
-        const isPromotion =
-          movingPiece &&
-          movingPiece.type === "p" &&
-          (sqName[1] === "8" || sqName[1] === "1");
-
-        if (isPromotion) {
+        const moving = chess.get(selected);
+        if (moving && moving.type === "p" && (sqName[1] === "8" || sqName[1] === "1")) {
           pendingPromotion = { from: mv.from, to: mv.to };
           document.getElementById("promo-modal").classList.add("open");
           return;
@@ -949,9 +610,7 @@
         }
         selected = sqName;
         legalMap.clear();
-        chess.moves({ square: sqName, verbose: true }).forEach((m) => {
-          legalMap.set(m.to, m);
-        });
+        chess.moves({ square: sqName, verbose: true }).forEach((m) => legalMap.set(m.to, m));
         renderBoard();
         return;
       }
@@ -971,24 +630,15 @@
       });
     });
 
-    function setRoomMsg(text, color = "#e5b242") {
-      const el = document.getElementById("room-status");
-      el.style.color = color;
-      el.textContent = text;
-    }
-
     function addChatLine(sender, text) {
       const box = document.getElementById("chat-box");
       const div = document.createElement("div");
       div.className = "chat-line";
-
       const who = document.createElement("span");
       who.className = "chat-who";
       who.textContent = `${sender}: `;
-
       const msg = document.createElement("span");
       msg.textContent = text;
-
       div.appendChild(who);
       div.appendChild(msg);
       box.appendChild(div);
@@ -996,9 +646,8 @@
     }
 
     function cleanupSubscriptions() {
-      if (unsubGame) { unsubGame(); unsubGame = null; }
-      if (unsubChat) { unsubChat(); unsubChat = null; }
-      if (unsubMatch) { unsubMatch(); unsubMatch = null; }
+      [unsubGame, unsubChat, unsubMatch].forEach((fn) => fn && fn());
+      unsubGame = unsubChat = unsubMatch = null;
     }
 
     async function subscribeToMatchPath(dbPath, secretMode, assignedColor = null) {
@@ -1021,58 +670,34 @@
         tag.style.color = "#86efac";
         chatPanel.style.display = "block";
         document.getElementById("chat-box").innerHTML = "";
-        setRoomMsg(
-          `"${roomCode}" maxfiy xonasi tayyor. Kodni faqat o'zingiz tanlagan odamga bering.`,
-          "#86efac"
-        );
+        setRoomMsg(`"${roomCode}" maxfiy xonasi faol. Kodni faqat tanlagan odamingizga bering.`, "#86efac");
 
-        unsubChat = onChildAdded(ref(db, `${currentDbPath}/messages`), (child) => {
-          const val = child.val();
-          if (val && val.sender && val.text) {
-            addChatLine(val.sender, val.text);
-          }
+        unsubChat = onChildAdded(ref(db, `${currentDbPath}/messages`), (ch) => {
+          const v = ch.val();
+          if (v && v.sender && v.text) addChatLine(v.sender, v.text);
         });
       } else {
-        const shortId = dbPath.split("/").pop();
-        tag.textContent = `1v1 • ${shortId}`;
+        tag.textContent = `1v1 • ${dbPath.split("/").pop()}`;
         tag.style.color = "#93c5fd";
         chatPanel.style.display = "none";
-        const colorLabel = assignedColor === "w" ? "Oq" : "Qora";
-        setRoomMsg(
-          `1v1 onlayn o'yin boshlandi. Siz: ${colorLabel} donalar (chatsiz).`,
-          "#93c5fd"
-        );
+        setRoomMsg(`1v1 onlayn o'yin boshlandi. Siz: ${assignedColor === "w" ? "Oq" : "Qora"} (chatsiz).`, "#93c5fd");
       }
 
-      unsubMatch = onValue(ref(db, `${currentDbPath}/players`), (pSnap) => {
-        const pVal = pSnap.val() || {};
-        playersInfo = {
-          white: pVal.white || null,
-          black: pVal.black || null,
-        };
+      unsubMatch = onValue(ref(db, `${currentDbPath}/players`), (s) => {
+        const v = s.val() || {};
+        playersInfo = { white: v.white || null, black: v.black || null };
         renderBoard();
       });
 
-      unsubGame = onValue(ref(db, `${currentDbPath}/game`), (gSnap) => {
-        const g = gSnap.val();
-        if (!g) return;
-        let loaded = false;
-        if (g.pgn) {
-          const tmp = new window.Chess();
-          if (tmp.load_pgn(g.pgn)) {
-            chess.load_pgn(g.pgn);
-            loaded = true;
-          }
-        }
-        if (!loaded && g.fen && chess.load(g.fen)) {
-          loaded = true;
-        }
-        if (loaded) {
+      unsubGame = onValue(ref(db, `${currentDbPath}/game`), (s) => {
+        const g = s.val();
+        if (!g || !g.fen) return;
+        if (chess.load(g.fen)) {
+          moveHistoryCache = Array.isArray(g.history) ? g.history : chess.history();
           lastMove = g.lastMove || null;
           selected = null;
           legalMap.clear();
           viewMoveIndex = null;
-          playSound(chess.in_check() ? "check" : "move");
           renderBoard();
         }
       });
@@ -1086,6 +711,7 @@
       viewMoveIndex = null;
       flipped = false;
       chess.reset();
+      moveHistoryCache = [];
       lastMove = null;
       playersInfo = { white: null, black: null };
       renderBoard();
@@ -1095,40 +721,24 @@
       document.getElementById("chat-panel").style.display = "none";
       setRoomMsg("1v1 onlayn juftlash: raqib qidirilmoqda...", "#93c5fd");
 
-      const queueRef = ref(db, "public_queue");
-      myQueueRef = ref(db, `public_queue/${myId}`);
-
-      const snap = await get(queueRef);
-      const queueData = snap.val() || {};
-
+      const queueSnap = await get(ref(db, "public_queue"));
+      const queueData = queueSnap.val() || {};
       const waitingEntry = Object.entries(queueData).find(
-        ([uid, item]) => uid !== myId && item && item.status === "waiting" && item.matchId
+        ([uid, it]) => uid !== myId && it && it.status === "waiting" && it.matchId
       );
 
       if (waitingEntry) {
         const [hostId, hostItem] = waitingEntry;
-        const matchId = hostItem.matchId;
-        const matchPath = `public_matches/${matchId}`;
-
+        const matchPath = `public_matches/${hostItem.matchId}`;
         let claimed = false;
         await runTransaction(ref(db, `public_queue/${hostId}`), (curr) => {
-          if (!curr || curr.status !== "waiting" || curr.matchId !== matchId) {
-            return curr;
-          }
+          if (!curr || curr.status !== "waiting" || curr.matchId !== hostItem.matchId) return curr;
           claimed = true;
-          return {
-            ...curr,
-            status: "matched",
-            opponentId: myId,
-            opponentName: myName,
-          };
+          return { ...curr, status: "matched", opponentId: myId, opponentName: myName };
         });
 
         if (claimed) {
-          await set(ref(db, `${matchPath}/players/black`), {
-            id: myId,
-            name: myName,
-          });
+          await set(ref(db, `${matchPath}/players/black`), { id: myId, name: myName });
           await remove(ref(db, `public_queue/${hostId}`));
           await subscribeToMatchPath(matchPath, false, "b");
           return;
@@ -1137,30 +747,15 @@
 
       const matchId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const matchPath = `public_matches/${matchId}`;
-
       chess.reset();
       await set(ref(db, matchPath), {
         createdAt: Date.now(),
-        players: {
-          white: { id: myId, name: myName },
-          black: null,
-        },
-        game: {
-          fen: chess.fen(),
-          pgn: "",
-          history: [],
-          lastMove: null,
-          updatedAt: Date.now(),
-        },
+        players: { white: { id: myId, name: myName }, black: null },
+        game: { fen: chess.fen(), history: [], lastMove: null, updatedAt: Date.now() },
       });
 
-      await set(myQueueRef, {
-        id: myId,
-        name: myName,
-        matchId,
-        status: "waiting",
-        createdAt: Date.now(),
-      });
+      myQueueRef = ref(db, `public_queue/${myId}`);
+      await set(myQueueRef, { id: myId, name: myName, matchId, status: "waiting", createdAt: Date.now() });
 
       unsubMatch = onValue(myQueueRef, async (qSnap) => {
         const val = qSnap.val();
@@ -1171,98 +766,68 @@
       });
     }
 
+    function cleanPromo(val) {
+      return val.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
     async function createSecretRoomAsAdmin(roomCode) {
       if (!isAdmin) {
-        setRoomMsg("Xato: maxfiy xonani faqat admin yarata oladi!", "#f87171");
+        setRoomMsg("Maxfiy xonani faqat admin (@mirabror321) yarata oladi!", "#f87171");
         return;
       }
-      if (myQueueRef) {
-        await remove(myQueueRef);
-        myQueueRef = null;
-      }
-
+      if (myQueueRef) { await remove(myQueueRef); myQueueRef = null; }
       const roomPath = `rooms/${roomCode}`;
       const roomRef = ref(db, roomPath);
       const snap = await get(roomRef);
-
       if (snap.exists()) {
-        setRoomMsg(`"${roomCode}" kodi allaqachon mavjud. Boshqa kod tanlang.`, "#f87171");
+        setRoomMsg(`"${roomCode}" promo-kodi allaqachon mavjud. Boshqa kod kiriting.`, "#f87171");
         return;
       }
-
       chess.reset();
+      moveHistoryCache = [];
       lastMove = null;
       await set(roomRef, {
         createdAt: Date.now(),
         host: myName,
         secret: true,
-        players: {
-          white: { id: myId, name: myName },
-          black: null,
-        },
-        game: {
-          fen: chess.fen(),
-          pgn: "",
-          history: [],
-          lastMove: null,
-          updatedAt: Date.now(),
-        },
+        players: { white: { id: myId, name: myName }, black: null },
+        game: { fen: chess.fen(), history: [], lastMove: null, updatedAt: Date.now() },
       });
-
       await subscribeToMatchPath(roomPath, true, "w");
     }
 
     async function joinExistingSecretRoom(roomCode) {
-      if (myQueueRef) {
-        await remove(myQueueRef);
-        myQueueRef = null;
-      }
-
+      if (myQueueRef) { await remove(myQueueRef); myQueueRef = null; }
       const roomPath = `rooms/${roomCode}`;
       const snap = await get(ref(db, roomPath));
-
       if (!snap.exists()) {
-        setRoomMsg(
-          "Bu promo-kod bo‘yicha xona topilmadi. Faqat admin yaratgan kod bilan kiring.",
-          "#f87171"
-        );
+        setRoomMsg("Bu promo-kod bo'yicha xona topilmadi. Faqat admin yaratgan kod bilan kiring.", "#f87171");
         return;
       }
-
       const existing = snap.val() || {};
       const players = existing.players || {};
       let assigned = null;
-
-      if (players.white && players.white.id === myId) {
-        assigned = "w";
-      } else if (players.black && players.black.id === myId) {
-        assigned = "b";
-      } else if (!players.white) {
+      if (players.white && players.white.id === myId) assigned = "w";
+      else if (players.black && players.black.id === myId) assigned = "b";
+      else if (!players.white) {
         await set(ref(db, `${roomPath}/players/white`), { id: myId, name: myName });
         assigned = "w";
       } else if (!players.black) {
         await set(ref(db, `${roomPath}/players/black`), { id: myId, name: myName });
         assigned = "b";
       }
-
       await subscribeToMatchPath(roomPath, true, assigned);
-    }
-
-    function cleanPromo(val) {
-      return val.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     }
 
     document.getElementById("gen-promo-btn")?.addEventListener("click", () => {
       const code = "TEMUR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
       document.getElementById("promo-input").value = code;
       navigator.clipboard?.writeText(code).catch(() => {});
-      setRoomMsg(`Yangi promo-kod: ${code} (nusxalandi)`, "#86efac");
+      setRoomMsg(`Promo-kod yaratildi: ${code}`, "#86efac");
     });
 
     document.getElementById("create-room-btn")?.addEventListener("click", async () => {
-      const code =
-        cleanPromo(document.getElementById("promo-input").value) ||
-        "TEMUR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const code = cleanPromo(document.getElementById("promo-input").value) || ("TEMUR-" + Math.random().toString(36).slice(2, 6).toUpperCase());
       document.getElementById("promo-input").value = code;
       await createSecretRoomAsAdmin(code);
     });
@@ -1284,6 +849,7 @@
     document.getElementById("reset-btn").addEventListener("click", async () => {
       if (isWaitingMatch) return;
       chess.reset();
+      moveHistoryCache = [];
       lastMove = null;
       selected = null;
       legalMap.clear();
@@ -1303,15 +869,15 @@
     });
 
     document.getElementById("prev-move-btn").addEventListener("click", () => {
-      const total = chess.history().length;
+      const total = (chess.history().length ? chess.history() : moveHistoryCache).length;
       if (!total) return;
-      const current = viewMoveIndex === null ? total : viewMoveIndex;
-      viewMoveIndex = Math.max(0, current - 1);
+      const cur = viewMoveIndex === null ? total : viewMoveIndex;
+      viewMoveIndex = Math.max(0, cur - 1);
       renderBoard();
     });
 
     document.getElementById("next-move-btn").addEventListener("click", () => {
-      const total = chess.history().length;
+      const total = (chess.history().length ? chess.history() : moveHistoryCache).length;
       if (viewMoveIndex === null) return;
       viewMoveIndex = viewMoveIndex + 1 >= total ? null : viewMoveIndex + 1;
       renderBoard();
@@ -1327,19 +893,12 @@
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
       if (!text) return;
-
-      await push(ref(db, `${currentDbPath}/messages`), {
-        sender: myName,
-        text,
-        time: Date.now(),
-      });
+      await push(ref(db, `${currentDbPath}/messages`), { sender: myName, text, time: Date.now() });
       input.value = "";
     });
 
     window.addEventListener("beforeunload", () => {
-      if (myQueueRef) {
-        remove(myQueueRef);
-      }
+      if (myQueueRef) remove(myQueueRef);
     });
 
     renderBoard();
