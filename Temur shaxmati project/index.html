@@ -11,7 +11,7 @@
       --bg-app: #0c1018;
       --bg-surface: #141b28;
       --bg-elevated: #1c2638;
-      --border: rgba(212, 175, 55, 0.24);
+      --border: rgba(212, 175, 55, 0.26);
       --border-soft: rgba(255, 255, 255, 0.08);
       --text-main: #f5f2ea;
       --text-muted: #9aa6b8;
@@ -21,9 +21,9 @@
       --blue: #3b82f6;
       --sq-light: #ead9b5;
       --sq-dark: #5c4328;
-      --sq-select: rgba(212, 175, 55, 0.42);
-      --sq-last: rgba(229, 178, 66, 0.45);
-      --sq-check: rgba(220, 38, 38, 0.78);
+      --sq-select: rgba(212, 175, 55, 0.45);
+      --sq-last: rgba(250, 204, 21, 0.56);
+      --sq-check: rgba(220, 38, 38, 0.82);
     }
 
     * {
@@ -45,7 +45,7 @@
       align-items: center;
       gap: 10px;
       padding: 11px 16px;
-      background: rgba(20, 27, 40, 0.92);
+      background: rgba(20, 27, 40, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -269,6 +269,7 @@
       justify-content: center;
       font-size: clamp(23px, 6.1vw, 44px);
       cursor: pointer;
+      transition: background-color 0.14s ease;
     }
 
     .sq.light { background: var(--sq-light); color: #1c1917; }
@@ -291,6 +292,14 @@
 
     .sq.move-cap {
       box-shadow: inset 0 0 0 4px rgba(185, 28, 28, 0.78);
+    }
+
+    .sq span.piece-glyph {
+      transition: transform 0.14s ease;
+    }
+
+    .sq.last span.piece-glyph {
+      transform: scale(1.08);
     }
 
     .coord-r {
@@ -531,11 +540,11 @@
       <div class="card">
         <h3 class="card-title"><span>Maxsus xona (Promo-kod + Chat)</span></h3>
         <p class="desc">
-          Promo-kod kiritilmasa, o‘yinchilar avtomatik <b>2 kishidan 1v1 onlayn</b> juftlanadi (100 kishi kirsa ham har kim o‘z raqibi bilan alohida o‘ynaydi, chatsiz).
-          O‘zingiz istagan promo-kodni kiritib, kodni faqat tanlagan odamingizga bersangiz — ikkingiz <b>maxfiy xona va chat</b>da o‘ynaysiz.
+          Promo-kod kiritilmasa, o‘yinchilar avtomatik <b>2 kishidan 1v1 onlayn</b> juftlanadi (chatsiz).
+          Maxfiy xonani faqat <b>@mirabror321</b> yarata oladi — qolganlar faqat tayyor promo-kod bilan kiradi.
         </p>
 
-        <div class="row">
+        <div class="row" style="margin-bottom:8px;">
           <input
             id="promo-input"
             type="text"
@@ -543,6 +552,11 @@
             style="text-transform: uppercase;"
           />
           <button id="join-btn" type="button" class="btn-gold">KIRISH</button>
+        </div>
+
+        <div class="row" id="admin-create-row" style="display: none;">
+          <button id="gen-promo-btn" type="button" class="btn-dark">Tez promo-kod yaratish</button>
+          <button id="create-room-btn" type="button" class="btn-green">Maxfiy xona yaratish</button>
         </div>
 
         <div id="room-status" class="status-msg">1v1 onlayn juftlash tayyor.</div>
@@ -581,6 +595,9 @@
       remove,
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+    const ADMIN_USERNAMES = ["mirabror321"];
+    const ADMIN_IDS = []; // Ixtiyoriy: Telegram ID yozish mumkin
+
     const firebaseConfig = {
       databaseURL: "https://temur-shaxmati-2125d-default-rtdb.firebaseio.com",
     };
@@ -598,14 +615,22 @@
     const myId = tgUser && tgUser.id
       ? String(tgUser.id)
       : "u_" + Math.random().toString(36).slice(2, 10);
+    const rawUsername = tgUser && tgUser.username ? tgUser.username.toLowerCase() : "";
     const myName = tgUser
       ? tgUser.username
         ? "@" + tgUser.username
         : tgUser.first_name
       : "O'yinchi";
 
+    const isAdmin =
+      ADMIN_IDS.includes(myId) ||
+      (rawUsername && ADMIN_USERNAMES.includes(rawUsername));
+
     document.getElementById("user-chip").textContent = myName;
     document.getElementById("bottom-player-label").textContent = myName;
+    if (isAdmin) {
+      document.getElementById("admin-create-row").style.display = "flex";
+    }
 
     if (typeof window.Chess !== "function") {
       document.getElementById("status-text").textContent =
@@ -627,7 +652,7 @@
     let lastMove = null;
     let flipped = false;
     let soundEnabled = true;
-    let viewMoveIndex = null; // null = jonli holat
+    let viewMoveIndex = null;
     let pendingPromotion = null;
     let audioCtx = null;
 
@@ -813,6 +838,7 @@
 
           if (piece) {
             const glyph = document.createElement("span");
+            glyph.className = "piece-glyph";
             glyph.textContent = GLYPHS[piece.type + piece.color] || "";
             sq.appendChild(glyph);
           }
@@ -860,6 +886,7 @@
       if (!currentDbPath) return;
       await set(ref(db, `${currentDbPath}/game`), {
         fen: chess.fen(),
+        pgn: chess.pgn(),
         history: chess.history(),
         lastMove,
         updatedAt: Date.now(),
@@ -1028,11 +1055,24 @@
 
       unsubGame = onValue(ref(db, `${currentDbPath}/game`), (gSnap) => {
         const g = gSnap.val();
-        if (g && g.fen && chess.load(g.fen)) {
+        if (!g) return;
+        let loaded = false;
+        if (g.pgn) {
+          const tmp = new window.Chess();
+          if (tmp.load_pgn(g.pgn)) {
+            chess.load_pgn(g.pgn);
+            loaded = true;
+          }
+        }
+        if (!loaded && g.fen && chess.load(g.fen)) {
+          loaded = true;
+        }
+        if (loaded) {
           lastMove = g.lastMove || null;
           selected = null;
           legalMap.clear();
           viewMoveIndex = null;
+          playSound(chess.in_check() ? "check" : "move");
           renderBoard();
         }
       });
@@ -1107,6 +1147,7 @@
         },
         game: {
           fen: chess.fen(),
+          pgn: "",
           history: [],
           lastMove: null,
           updatedAt: Date.now(),
@@ -1130,7 +1171,11 @@
       });
     }
 
-    async function connectSecretRoom(roomCode) {
+    async function createSecretRoomAsAdmin(roomCode) {
+      if (!isAdmin) {
+        setRoomMsg("Xato: maxfiy xonani faqat admin yarata oladi!", "#f87171");
+        return;
+      }
       if (myQueueRef) {
         await remove(myQueueRef);
         myQueueRef = null;
@@ -1140,50 +1185,95 @@
       const roomRef = ref(db, roomPath);
       const snap = await get(roomRef);
 
-      if (!snap.exists()) {
-        chess.reset();
-        lastMove = null;
-        await set(roomRef, {
-          createdAt: Date.now(),
-          host: myName,
-          secret: true,
-          players: {
-            white: { id: myId, name: myName },
-            black: null,
-          },
-          game: {
-            fen: chess.fen(),
-            history: [],
-            lastMove: null,
-            updatedAt: Date.now(),
-          },
-        });
-      } else {
-        const existing = snap.val() || {};
-        const players = existing.players || {};
-        if (!players.white) {
-          await set(ref(db, `${roomPath}/players/white`), { id: myId, name: myName });
-        } else if (players.white.id !== myId && !players.black) {
-          await set(ref(db, `${roomPath}/players/black`), { id: myId, name: myName });
-        }
+      if (snap.exists()) {
+        setRoomMsg(`"${roomCode}" kodi allaqachon mavjud. Boshqa kod tanlang.`, "#f87171");
+        return;
       }
 
-      await subscribeToMatchPath(roomPath, true, null);
+      chess.reset();
+      lastMove = null;
+      await set(roomRef, {
+        createdAt: Date.now(),
+        host: myName,
+        secret: true,
+        players: {
+          white: { id: myId, name: myName },
+          black: null,
+        },
+        game: {
+          fen: chess.fen(),
+          pgn: "",
+          history: [],
+          lastMove: null,
+          updatedAt: Date.now(),
+        },
+      });
+
+      await subscribeToMatchPath(roomPath, true, "w");
     }
 
-    document.getElementById("join-btn").addEventListener("click", async () => {
-      const code = document
-        .getElementById("promo-input")
-        .value.trim()
-        .toUpperCase()
-        .replace(/[^A-Z0-9_-]/g, "");
+    async function joinExistingSecretRoom(roomCode) {
+      if (myQueueRef) {
+        await remove(myQueueRef);
+        myQueueRef = null;
+      }
 
+      const roomPath = `rooms/${roomCode}`;
+      const snap = await get(ref(db, roomPath));
+
+      if (!snap.exists()) {
+        setRoomMsg(
+          "Bu promo-kod bo‘yicha xona topilmadi. Faqat admin yaratgan kod bilan kiring.",
+          "#f87171"
+        );
+        return;
+      }
+
+      const existing = snap.val() || {};
+      const players = existing.players || {};
+      let assigned = null;
+
+      if (players.white && players.white.id === myId) {
+        assigned = "w";
+      } else if (players.black && players.black.id === myId) {
+        assigned = "b";
+      } else if (!players.white) {
+        await set(ref(db, `${roomPath}/players/white`), { id: myId, name: myName });
+        assigned = "w";
+      } else if (!players.black) {
+        await set(ref(db, `${roomPath}/players/black`), { id: myId, name: myName });
+        assigned = "b";
+      }
+
+      await subscribeToMatchPath(roomPath, true, assigned);
+    }
+
+    function cleanPromo(val) {
+      return val.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    document.getElementById("gen-promo-btn")?.addEventListener("click", () => {
+      const code = "TEMUR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      document.getElementById("promo-input").value = code;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      setRoomMsg(`Yangi promo-kod: ${code} (nusxalandi)`, "#86efac");
+    });
+
+    document.getElementById("create-room-btn")?.addEventListener("click", async () => {
+      const code =
+        cleanPromo(document.getElementById("promo-input").value) ||
+        "TEMUR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      document.getElementById("promo-input").value = code;
+      await createSecretRoomAsAdmin(code);
+    });
+
+    document.getElementById("join-btn").addEventListener("click", async () => {
+      const code = cleanPromo(document.getElementById("promo-input").value);
       if (!code) {
         setRoomMsg("Maxfiy xona uchun promo-kod kiriting!", "#f87171");
         return;
       }
-
-      await connectSecretRoom(code);
+      await joinExistingSecretRoom(code);
     });
 
     document.getElementById("rematch-queue-btn").addEventListener("click", async () => {
